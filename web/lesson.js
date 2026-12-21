@@ -106,30 +106,11 @@ function grade(choice){
 }
 function finish(){
  const s=profile.session;profile.session=null;task=null;persist();
+ const unlockedStory=scenes.findLast(available);
  root.innerHTML=`<main class="lesson"><div class="scene good">${$('#studio').innerHTML}</div>
  <h1>${s.count?'Дубль записан!':'Тренировка завершена'}</h1><p>Верных ответов — ${s.score} из ${s.count}. Получено ${s.points} XP.</p>
- ${button('К маршруту','home')} ${button('Ещё одно занятие','start','plain')}</main>`;
+ ${unlockedStory&&profile.sound?button(icon('wave')+' '+unlockedStory.title,'story:'+scenes.indexOf(unlockedStory),'soft'):''}${button('К маршруту','home')} ${button('Ещё одно занятие','start','plain')}</main>`;
  window.scrollTo(0,0);
-}
-function story(){
- if(!profile.sound){notify('Для диалога включи звук.');return}
- if(!snapshot.progress.seen?.includes(8)){notify('Сюжет откроется после знакомства с обоими словами в третьей теме.');return}
- storyMode=true;heard=false;
- const i=storyTurn?7:8;
- root.innerHTML=`<main class="lesson story"><div class="scene">${$('#studio').innerHTML}</div>
- <h1>Две записи из Хайфы</h1><p>${storyTurn?'Эйтан нашёл вторую дорожку. Что говорит Тамар?':'Тамар готовит праздничный эфир. Эйтан подписал обе записи одинаково. Что слышно на первой?'}</p>
- ${button(icon('speaker')+' Слушать','track:'+i,'audioBtn')}
- <div class="options">${[7,8].map(n=>button(he(book.items[n].he)+' '+book.items[n].ru,'pick:'+n,'option')).join('')}</div>
- <div id="feedback" role="status"></div>${button('К практике','practice','plain')}</main>`;
-}
-function chooseTrack(n){
- if(!heard){notify('Сначала послушай запись');return}
- const ok=n===(storyTurn?7:8);
- $('.scene').className='scene '+(ok?'good':'retry');
- if(ok){
-   document.querySelectorAll('.option').forEach(el=>el.disabled=true);
-   $('#feedback').innerHTML=storyTurn?'Обе записи на месте. Никуд в эфире!':button('Имя записано! Дальше','second');
- }else $('#feedback').textContent=storyTurn?'Слышно «а». Ищи камац под буквой Шин.':'Слышно «э». Где две точки в ряд?';
 }
 root.addEventListener('click',ev=>{
  const el=ev.target.closest('button');
@@ -157,9 +138,9 @@ root.addEventListener('click',ev=>{
   case 'piece':pieces.push(n);compose();break;
   case 'undo':pieces.pop();compose();break;
   case 'check':grade(null);break;
-  case 'story':storyTurn=0;story();break;
+  case 'story':openStory(n);break;
   case 'second':storyTurn=1;story();break;
-  case 'track':heard=true;say(n,storyTurn===1);break;
+  case 'track':heard=true;say(trackId,!!script.male);break;
   case 'pick':chooseTrack(n);break;
   case 'save':backup();break;
   case 'import':$('#file').click();break;

@@ -68,8 +68,7 @@ function grammar(){
 function practice(){
  return `<main class="wrap narrow"><h1>Практика</h1><p>Выбери, что повторить. Здесь встречается только знакомый материал.</p>
  ${[['due','replay','Пора повторить',snapshot.due],['errors','target','Работа над ошибками',snapshot.mistakes],['read','book','Чтение'],['reverse','back','С русского на иврит'],['listen','wave','На слух'],['write','edit','Сборка слов и фраз'],['plain','book','Чтение без огласовок'],['dictate','edit','Диктант']].map(([key,i,title,n])=>button(`${icon(i)}<strong>${title}</strong>${n??''} ${icon('right')}`,'train:'+key,'rowBtn')).join('')}
- <h2>Из студии</h2>${button(icon('speaker')+'<strong>Две записи из Хайфы</strong>'+icon('right'),'story','rowBtn')}
- <p>В этом сюжете нужно знать слова «имя» и «там».</p></main>`;
+ <h2>Истории</h2>${sceneList()}</main>`;
 }
 function settings(){
  const list=[['sound','Звук'],['slow','Медленная речь'],['motion','Анимация'],['large','Увеличить иврит']];

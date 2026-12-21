@@ -16,9 +16,9 @@ bundle=Path("target/web/metalingo.js").read_text()
 bundle+="\nconst bytes=Uint8Array.from(atob('"+base64.b64encode(Path("target/web/metalingo_bg.wasm").read_bytes()).decode()+"'),c=>c.charCodeAt(0));\n"
 bundle+="const clips="+json.dumps({p.stem:data(p,"audio/mpeg") for p in sorted(Path("assets/speech").glob("*.mp3"))})+";\n"
 bundle+="const iconUrl="+json.dumps(data("web/icon.svg","image/svg+xml"))+";\n"
-for name in ["store","icons","app","lesson"]:
+for name in ["store","icons","app","story","lesson"]:
     bundle+=Path("web",name+".js").read_text()+"\n"
-page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("<!--STUDIO-->",Path("assets/art/studio.svg").read_text()).replace("/*BUNDLE*/",bundle)
+page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("<!--STUDIO-->",Path("assets/art/studio.svg").read_text()).replace("<!--LERA-->",Path("assets/art/lera.svg").read_text()).replace("/*BUNDLE*/",bundle)
 (dist/"index.html").write_text(page)
 portable="\n".join(l for l in page.splitlines() if not l.startswith('<link rel='))
 Path("target/Metalingo.html").write_text(portable)
