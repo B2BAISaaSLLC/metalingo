@@ -76,6 +76,45 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":w,"height":830})
         for tab in ["home","book","practice","person"]:
             click(tab);fit()
+    # Fixture of a learner who knows the entire source vocabulary.
+    data['progress'].update({'step':500,'seen':list(range(111)),'skills':{}})
+    for i in range(111):
+        for mode in ('read','reverse'):
+            data['progress']['skills'][f'{i}:{mode}']=dict(due=30000,last=20000,step=i+1,
+                 correct=1,errors=0,retry=False,confused=None,weights=[2.,4.,2.])
+    page.set_viewport_size({"width":320,"height":780})
+    page.locator('#file').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
+    page.wait_for_selector(".hero")
+    for mode in ['dictate','plain','write']:
+        click('practice')
+        click('train:'+mode)
+        fit()
+        if mode=='dictate':
+            click('listen')
+            page.locator('.key').first.click()
+            click('erase')
+            assert page.locator('#dictate').input_value()==''
+            click('hint')
+            for key in page.locator('#feedback b').inner_text():click('key:'+key)
+            click('check')
+            page.wait_for_selector('.yes')
+        if mode=='write':
+            for tile in page.locator('.tile').all():tile.click()
+            click('check')
+            page.wait_for_selector('.result')
+        click('home')
+    for n in range(4):
+        click('practice')
+        click('story:'+str(n))
+        fit()
+        for turn in range(2):
+            click('track')
+            for choice in page.locator('.option').all():
+                if choice.is_disabled():break
+                choice.click()
+            if turn==0:click('second')
+        assert page.locator('.option').first.is_disabled()
+    print('Dictation, keyboard, assembly, unpointed text and four stories OK')
     assert not errors,errors
     print("Offline session, audio, reload, search, backup, import and 5 layouts OK")
     browser.close()
