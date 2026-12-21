@@ -1,5 +1,5 @@
 const prefix = "metalingo-" + self.registration.scope + "@";
-const version = prefix + "ac5bd21c3c2cbff3";
+const version = prefix + "bf2e5f44a27055ac";
 const files = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "app.webmanifest"];
 self.addEventListener("install", (event) =>
   event.waitUntil(
