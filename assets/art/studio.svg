@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="title desc">
+<title id="title">Радио «Слышишь, Израиль?»</title>
+<desc id="desc">На крыше над Хайфским заливом Тамар, кот Никуд и Эйтан готовятся к эфиру.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffa09b"/><stop offset=".7" stop-color="#ffcf91"/><stop offset="1" stop-color="#fff1bc"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#64c8d3"/><stop offset="1" stop-color="#36669b"/></linearGradient>
+ <g id="gull" fill="none" stroke="#674568" stroke-width="3.5" stroke-linecap="round"><path d="M-16-5Q-6-6 0 2Q5-7 14-8"/></g>
+ <path id="shine" d="M0-15Q1-2 10 0Q1 2 0 15Q-2 2-10 0Q-2-2 0-15" fill="#ffffbf"/>
+ <g id="block"><path fill="#f3a277" d="M0 0H43V75H0z"/><path fill="#84587a" d="M43 0H62V75H43z"/><path stroke="#b86970" stroke-width="5" stroke-dasharray="6 6" d="M7 11H39M7 24H39M7 37H39M7 50H39"/></g>
+</defs>
+<style>
+.line{stroke:#221d40;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.fine{stroke-width:3.5}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,43%,46%,100%{transform:scaleY(1)}44.5%{transform:scaleY(.04)}}
+#birds{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(78px,-21px)}}
+#sparkle{animation:ripple 3s ease-in-out infinite alternate}
+@keyframes ripple{to{transform:translateX(10px);opacity:.45}}
+#flag{animation:breeze 3.4s ease-in-out infinite alternate;transform-origin:72px 60px}
+@keyframes breeze{to{transform:skewY(-4deg) scaleX(.95)}}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important;transition:none!important}}
+</style>
+<!-- Evening light over Haifa Bay -->
+<path fill="url(#sky)" d="M0 0H1000V275H0z"/>
+<circle cx="578" cy="139" r="95" fill="#fff7bd"/>
+<path fill="#fff2ca" opacity=".69" d="M0 121h97q9-22 39-16 21-40 68-14 37-6 47 20h38l22 10zm687-57h53q10-21 34-13 25-43 68-12 30-7 38 14h72l48 11zM358 162l55-11h80l30 11z"/>
+<g id="birds"><use href="#gull" x="377" y="71"/><use href="#gull" transform="translate(409 48) scale(.67)"/><use href="#gull" transform="translate(350 44) scale(.5)"/></g>
+<path fill="#b38296" d="M0 196L167 165 377 235 480 252 671 210 727 218 866 151 1000 174V302H0z"/>
+<path fill="url(#sea)" d="M0 253H1000V455H0z"/>
+<path stroke="#ffedb3" stroke-width="5" d="M0 254H1000"/>
+<g id="sparkle" stroke="#ffedb3" stroke-linecap="round" stroke-width="4">
+ <path d="M465 262h151m7 0h41m-112 9h43m-89 13h119m-158 10h52m32 4h101m-41 19h14m-259-21h56m-74 25h26m-317-50h68m495 10h87m131 12h72"/>
+</g>
+<g fill="none" stroke="#575079" stroke-width="5"><path d="M873 275v-94l106 31m-103-27 53 24H846m34-15-26 78m24-60 25 61m55-67v29M948 273v-99l61-45M942 174h58"/></g>
+<path fill="#545685" d="M777 258l223-3v40H872z"/>
+<use href="#block" x="0" y="266"/><use href="#block" x="54" y="301"/><use href="#block" x="116" y="322"/><use href="#block" x="943" y="300"/>
+<path fill="#41406a" d="M0 329h72v21h51v-9h49v39h86v-9h54v-14h44v26h56v17h159v-38h46v16h61v-31h63v4h99v-41h57v14h41v-21h62v155H0z"/>
+<path stroke="#69577d" stroke-width="8" d="M0 354h53m-37 18h50m277 18h58m555-49h44"/>
+<g class="line"><path stroke="#433758" d="M72 360V36"/><circle fill="#ffc558" cx="72" cy="34" r="6" class="fine"/>
+ <g id="flag" stroke="none"><path fill="#fffefa" d="M72 44c45 13 77-11 124 1v89c-48-12-79 12-124-1z"/>
+ <path stroke="#235aca" stroke-width="10" fill="none" d="M72 58c45 13 77-11 124 1M72 119c45 13 77-11 124 1"/>
+ <path d="M134 70l16 28h-32zM134 108l16-28h-32z" fill="none" stroke="#235aca" stroke-width="3.6" stroke-linejoin="miter"/></g>
+</g>
+</svg>
