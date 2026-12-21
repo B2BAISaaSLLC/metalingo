@@ -917,3 +917,12 @@ label select {
 .wordLine span{flex:1}
 @media(max-width:800px){.lesson .study .big{font-size:calc(92px * var(--scale))}}
 @media(max-height:650px){.lesson .study{padding:12px}.lesson .study .big{font-size:calc(70px * var(--scale))}}
+
+.dial,.fruit{display:block;width:min(64%,192px);height:auto}
+.fruit{width:min(90%,310px)}
+.readout{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.readout .dial{width:88px}
+.readout .fruit{width:145px}
+.option .dial{width:min(92%,122px)}
+.option .fruit{width:min(98%,220px)}
+.prompt:has(svg.dial){margin:22px 0}

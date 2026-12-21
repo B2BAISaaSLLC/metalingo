@@ -73,7 +73,7 @@ function intro(i,ref=false){
   const cue=ch.kind==="Буквы"?e.note.split(". ")[0].replace(/\.$/,""):ch.kind==="Чтение"?e.note.split(". ")[0]:"";
   return `<section class="study">
     <div class="character">${displayWord(e.he)}${voice(i)}</div>
-    <h1>${e.ru}</h1>
+    <div class="readout">${visual(e)}<h1>${e.ru}</h1></div>
     ${cue?`<p class="cue">${cue}</p>`:e.tr.toLowerCase()===e.ru.toLowerCase()?"":`<strong class="pron">${e.tr}</strong>`}
     ${i===0?`<div class="reading">${icon('back',20)} Читаем справа налево</div>`:""}
   </section>${detail(e,ref)}`;
@@ -102,6 +102,10 @@ function turn() {
     title.read = "Как называется буква?";
   if (book.chapters[e.chapter].kind === "Чтение")
     title.read = "Как это читается?";
+  if(canPicture(e)) {
+    title.read=numberIds.includes(e.id)?"Сколько?":"Который час?";
+    title.reverse="Как сказать на иврите?";
+  }
   let body = "";
   if (m === "show")
     body = intro(i) + button("Дальше " + icon("arrow"), "learn");
@@ -113,7 +117,7 @@ function turn() {
           ? button(icon("speaker", 34) + " Слушать", "listen", "audioBtn")
           : m === "read"
             ? displayWord(e.he)
-            : e.ru;
+            : visual(e)||e.ru;
     body = `<h1>${title[m]}</h1>
    <div class="prompt">${prompt}</div>`;
     if (m === "dictate") {
@@ -145,7 +149,7 @@ function turn() {
           const y = book.items[j];
           return button(
             ["read", "plain"].includes(m)
-              ? y.ru
+              ? visual(y)||y.ru
               : he(y.he, y.he.length > 10 ? "phrase" : ""),
             "answer:" + j,
             "option",
