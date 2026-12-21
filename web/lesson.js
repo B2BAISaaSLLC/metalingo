@@ -1,179 +1,363 @@
-let task,graded=false,hinted=false,pieces=[],order=[],storyTurn=0,storyMode=false,heard=false;
-const glyphs=s=>Array.from(s.matchAll(/[א-ת][\u0591-\u05c7]*/gu),m=>m[0]);
-function refresh(){
-  snapshot=engine(profile);
-  document.body.classList.toggle('still',!profile.motion);
-  document.body.classList.toggle('large',profile.large);
+let task,
+  graded = false,
+  hinted = false,
+  pieces = [],
+  order = [],
+  storyTurn = 0,
+  storyMode = false,
+  heard = false;
+const glyphs = (s) =>
+  Array.from(s.matchAll(/[א-ת][\u0591-\u05c7]*/gu), (m) => m[0]);
+function refresh() {
+  snapshot = engine(profile);
+  document.body.classList.toggle("still", !profile.motion);
+  document.body.classList.toggle("large", profile.large);
 }
-function go(name){
-  stopAudio();storyMode=false;task=null;
-  tab=name;refresh();
-  root.innerHTML=header()+({home,book:library,practice,person:settings})[tab]();
-  if(tab==='person')fillVoiceSelectors();
-  window.scrollTo(0,0);
+function go(name) {
+  stopAudio();
+  storyMode = false;
+  task = null;
+  tab = name;
+  refresh();
+  root.innerHTML =
+    header() + { home, book: library, practice, person: settings }[tab]();
+  if (tab === "person") fillVoiceSelectors();
+  window.scrollTo(0, 0);
 }
-function start(mode='auto',focus=null,resume=false){
-  if(['listen','dictate'].includes(mode)&&!profile.sound){notify('Включи звук в профиле.');return}
-  if(!resume) {
-    const s={mode,focus,count:0,score:0,points:0};
-    if(!engine(profile,s).task){
-      notify(({due:'На сегодня всё повторено.',errors:'Список ошибок пуст.',write:'Сначала изучи первые слова.',plain:'Сначала освой слова в двух режимах.',dictate:'Для диктанта нужны освоенные слова.'})[mode]||'Начни с двух записей в курсе.');
+function start(mode = "auto", focus = null, resume = false) {
+  if (["listen", "dictate"].includes(mode) && !profile.sound) {
+    notify("Включи звук в профиле.");
+    return;
+  }
+  if (!resume) {
+    const s = { mode, focus, count: 0, score: 0, points: 0 };
+    if (!engine(profile, s).task) {
+      notify(
+        {
+          due: "На сегодня всё повторено.",
+          errors: "Список ошибок пуст.",
+          write: "Сначала изучи первые слова.",
+          plain: "Сначала освой слова в двух режимах.",
+          dictate: "Для диктанта нужны освоенные слова.",
+        }[mode] || "Начни с двух записей в курсе.",
+      );
       return;
     }
-    if(profile.session?.count && !confirm('Начать новое занятие? Результаты всех ответов уже сохранены.'))return;
-    profile.session=s;
+    if (
+      profile.session?.count &&
+      !confirm("Начать новое занятие? Результаты всех ответов уже сохранены.")
+    )
+      return;
+    profile.session = s;
   }
-  persist();turn();
-}
-function intro(i,ref=false){
-  const e=book.items[i],ch=book.chapters[e.chapter];
-  return `<section class="study">
-  <div class="label">${ref?ch.kind:'Знакомство · '+ch.title}</div>
-  ${!ref&&ch.start===i?`<p>${ch.description}</p>`:''}
-  <div class="character">${he(e.he,e.he.length>12?'phrase':'big')}${voice(i)}</div>
-  <h1>${e.ru}</h1>${e.tr.toLowerCase()===e.ru.toLowerCase()?'':`<strong class="pron">${e.tr}</strong>`}
-  <p>${e.note}</p>${ch.kind==='Слова'?`<p>Без огласовок · ${he(e.plain)}</p>`:''}</section>`;
-}
-function turn(){
-  stopAudio();refresh();graded=hinted=heard=false;pieces=[];task=snapshot.task;
-  const s=profile.session;
-  if(!task||s.count>=profile.goal)return finish();
-  const i=task.id,e=book.items[i],m=task.mode;
-  const top=`<div class="lessonTop">${button(icon('close'),'home','plain')}${bar(s.count,profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
-  const title={dictate:'Напиши без огласовок',plain:'Прочитай без огласовок',read:'Что это значит?',reverse:'Найди запись на иврите',listen:'Что ты слышишь?',write:'Собери справа налево'};
-  if(book.chapters[e.chapter].kind==='Буквы')title.read='Как называется буква?';
-  if(book.chapters[e.chapter].kind==='Чтение')title.read='Как это читается?';
-  let body='';
-  if(m==='show')body=intro(i)+button('Запомнить '+icon('arrow'),'learn');
-  else{
-   const prompt=m==='plain'?he(e.plain,'big'):['listen','dictate'].includes(m)?button(icon('speaker',34)+' Слушать','listen','audioBtn'):m==='read'?
-      he(e.he,e.he.length>12?'phrase':'big'):e.ru;
-   body=`<div class="label">${task.reason} · ${book.chapters[e.chapter].title}</div><h1>${title[m]}</h1>
-   <div class="prompt">${prompt}</div>`;
-   if(m==='dictate'){
-     const known=new Set(snapshot.progress.seen.flatMap(i=>[...book.items[i].plain]));
-     const keys=[...'אבגדהוזחטיכךלמםנןסעפףצץקרשת'].filter(l=>known.has(l));
-     body+=`<input id="dictate" dir="rtl" lang="he" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Слово на иврите">
-       <div class="keyboard" dir="rtl">${keys.map(k=>button(he(k),'key:'+k,'key')).join('')}</div>
-       <div class="actions">${button('Стереть','erase','soft')}${button('Проверить','check')}</div>`;
-   }else if(m==='write'){
-     const units=e.he.includes(' ')?e.he.split(' '):glyphs(e.he);
-     order=units.map((v,k)=>[v,k]).sort((a,b)=>((a[1]+profile.seed)*137%29)-((b[1]+profile.seed)*137%29)).map(a=>a[0]);
-     if(order.join('')===units.join(''))order.reverse();
-     body+=`<div id="parts" dir="rtl"></div><div class="pieces">${order.map((v,k)=>button(he(v),'piece:'+k,'tile')).join('')}</div>
-     <div class="actions">${button('Отменить','undo','soft')}${button('Проверить','check')}</div>`;
-   }else{
-     body+=`<div class="options">${task.offers.map(j=>{
-       const y=book.items[j];
-       return button(['read','plain'].includes(m)?y.ru:he(y.he,y.he.length>10?'phrase':''),'answer:'+j,'option');
-     }).join('')}</div>`;
-   }
-   body+=`<div id="feedback" aria-live="polite">${button(icon('light')+' Подсказка','hint','plain')}</div>`;
-  }
-  root.innerHTML=`<main class="lesson">${top}${body}</main>`;
-  window.scrollTo(0,0);
-}
-function compose(){
-  $('#parts').innerHTML=pieces.map(k=>he(order[k])).join(' ');
-  document.querySelectorAll('.tile').forEach((el,k)=>el.disabled=pieces.includes(k));
-}
-function grade(choice){
-  if(graded||!task)return;
-  const s=profile.session,{id,mode}=task,e=book.items[id];
-  if(['listen','dictate'].includes(mode)&&!heard&&!hinted){notify('Сначала включи запись.');return}
-  if(mode==='write'&&pieces.length!==order.length){notify('Используй все части слова или фразы.');return}
-  if(mode==='dictate'&&!$('#dictate').value.trim()){notify('Введи услышанное слово.');return}
-  const text=mode==='dictate'?$('#dictate').value:pieces.map(k=>order[k]).join(e.he.includes(' ')?' ':'');
-  const result=engine(profile,s,{id,mode,choice,text,hint:hinted});
-  graded=true;
-  profile.progress=result.progress;
-  profile.seed=crypto.getRandomValues(new Uint32Array(1))[0];
-  if(mode==='show'){persist();turn();return}
-  const passed=result.passed,points=passed?(hinted?3:10):0;
-  profile.xp+=points;s.points+=points;s.count++;if(passed)s.score++;
-  profile.days[today()]=(profile.days[today()]||0)+1;
-  profile.history.push({id,mode,day:today(),passed,hinted,choice});
-  profile.history=profile.history.slice(-500);
   persist();
-  document.querySelectorAll('.option,.tile,.key,#dictate,.actions button').forEach(el=>{
-    el.disabled=true;
-    if(el.dataset.do==='answer:'+id)el.classList.add('right');
-    else if(el.dataset.do==='answer:'+choice)el.classList.add('wrong');
-  });
-  const resultText=passed?'Верно! +'+points+' XP':'Разберём вместе';
-  const compare=mode==='dictate'?`<p>Без огласовок — ${he(e.plain)}</p>`:!passed&&choice!=null?`<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`:'';
-  $('#feedback').innerHTML=`<div class="result ${passed?'yes':'again'}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${e.note}</div>${button('Дальше '+icon('arrow'),'next')}`;
-  $('#feedback').scrollIntoView({block:'nearest'});
+  turn();
 }
-function finish(){
- const s=profile.session;profile.session=null;task=null;persist();
- const unlockedStory=scenes.findLast(available);
- root.innerHTML=`<main class="lesson"><div class="scene good">${$('#studio').innerHTML}</div>
- <h1>${s.count?'Дубль записан!':'Тренировка завершена'}</h1><p>Верных ответов — ${s.score} из ${s.count}. Получено ${s.points} XP.</p>
- ${unlockedStory&&profile.sound?button(icon('wave')+' '+unlockedStory.title,'story:'+scenes.indexOf(unlockedStory),'soft'):''}${button('К маршруту','home')} ${button('Ещё одно занятие','start','plain')}</main>`;
- window.scrollTo(0,0);
+function intro(i, ref = false) {
+  const e = book.items[i],
+    ch = book.chapters[e.chapter];
+  return `<section class="study">
+  <div class="label">${ref ? ch.kind : "Знакомство · " + ch.title}</div>
+  ${!ref && ch.start === i ? `<p>${ch.description}</p>` : ""}
+  <div class="character">${he(e.he, e.he.length > 12 ? "phrase" : "big")}${voice(i)}</div>
+  <h1>${e.ru}</h1>${e.tr.toLowerCase() === e.ru.toLowerCase() ? "" : `<strong class="pron">${e.tr}</strong>`}
+  <p>${e.note}</p>${ch.kind === "Слова" ? `<p>Без огласовок · ${he(e.plain)}</p>` : ""}</section>`;
 }
-root.addEventListener('click',ev=>{
- const el=ev.target.closest('button');
- if(!el||el.disabled)return;
- if(el.dataset.say!==undefined){say(+el.dataset.say);return}
- const [key,arg]=el.dataset.do.split(':'),n=Number(arg);
- if(nav.some(([k])=>k===key))return go(key);
- switch(key){
-  case 'start':return start('auto',null,!!profile.session);
-  case 'chapter':return start('auto',n===snapshot.unlocked?null:n);
-  case 'train':return start(arg);
-  case 'motion':profile.motion=!profile.motion;persist();refresh();el.innerHTML=icon(profile.motion?'pause':'play',19);break;
-  case 'filter':filter=arg;go('book');break;
-  case 'entry':stopAudio();root.innerHTML=`<main class="lesson">${intro(n,true)}${button(icon('back')+' В справочник','book')}</main>`;window.scrollTo(0,0);break;
-  case 'learn':grade(null);break;
-  case 'answer':grade(n);break;
-  case 'next':turn();break;
-  case 'listen':heard=true;say(task.id);break;
-  case 'hint':{
-   hinted=true;const e=book.items[task.id];
-   $('#feedback').innerHTML=`<p>${he(task.mode==='dictate'?e.plain:e.he)} · ${e.tr} · ${e.ru}. ${e.note}</p>`;break;
+function turn() {
+  stopAudio();
+  refresh();
+  graded = hinted = heard = false;
+  pieces = [];
+  task = snapshot.task;
+  const s = profile.session;
+  if (!task || s.count >= profile.goal) return finish();
+  const i = task.id,
+    e = book.items[i],
+    m = task.mode;
+  const top = `<div class="lessonTop">${button(icon("close"), "home", "plain")}${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
+  const title = {
+    dictate: "Напиши без огласовок",
+    plain: "Прочитай без огласовок",
+    read: "Что это значит?",
+    reverse: "Найди запись на иврите",
+    listen: "Что ты слышишь?",
+    write: "Собери справа налево",
+  };
+  if (book.chapters[e.chapter].kind === "Буквы")
+    title.read = "Как называется буква?";
+  if (book.chapters[e.chapter].kind === "Чтение")
+    title.read = "Как это читается?";
+  let body = "";
+  if (m === "show")
+    body = intro(i) + button("Запомнить " + icon("arrow"), "learn");
+  else {
+    const prompt =
+      m === "plain"
+        ? he(e.plain, "big")
+        : ["listen", "dictate"].includes(m)
+          ? button(icon("speaker", 34) + " Слушать", "listen", "audioBtn")
+          : m === "read"
+            ? he(e.he, e.he.length > 12 ? "phrase" : "big")
+            : e.ru;
+    body = `<div class="label">${task.reason} · ${book.chapters[e.chapter].title}</div><h1>${title[m]}</h1>
+   <div class="prompt">${prompt}</div>`;
+    if (m === "dictate") {
+      const known = new Set(
+        snapshot.progress.seen.flatMap((i) => [...book.items[i].plain]),
+      );
+      const keys = [..."אבגדהוזחטיכךלמםנןסעפףצץקרשת"].filter((l) =>
+        known.has(l),
+      );
+      body += `<input id="dictate" dir="rtl" lang="he" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Слово на иврите">
+       <div class="keyboard" dir="rtl">${keys.map((k) => button(he(k), "key:" + k, "key")).join("")}</div>
+       <div class="actions">${button("Стереть", "erase", "soft")}${button("Проверить", "check")}</div>`;
+    } else if (m === "write") {
+      const units = e.he.includes(" ") ? e.he.split(" ") : glyphs(e.he);
+      order = units
+        .map((v, k) => [v, k])
+        .sort(
+          (a, b) =>
+            (((a[1] + profile.seed) * 137) % 29) -
+            (((b[1] + profile.seed) * 137) % 29),
+        )
+        .map((a) => a[0]);
+      if (order.join("") === units.join("")) order.reverse();
+      body += `<div id="parts" dir="rtl"></div><div class="pieces">${order.map((v, k) => button(he(v), "piece:" + k, "tile")).join("")}</div>
+     <div class="actions">${button("Отменить", "undo", "soft")}${button("Проверить", "check")}</div>`;
+    } else {
+      body += `<div class="options">${task.offers
+        .map((j) => {
+          const y = book.items[j];
+          return button(
+            ["read", "plain"].includes(m)
+              ? y.ru
+              : he(y.he, y.he.length > 10 ? "phrase" : ""),
+            "answer:" + j,
+            "option",
+          );
+        })
+        .join("")}</div>`;
+    }
+    body += `<div id="feedback" aria-live="polite">${button(icon("light") + " Подсказка", "hint", "plain")}</div>`;
   }
-  case 'key':$('#dictate').value=($('#dictate').value+arg).slice(0,24);break;
-  case 'erase':$('#dictate').value=$('#dictate').value.slice(0,-1);break;
-  case 'piece':pieces.push(n);compose();break;
-  case 'undo':pieces.pop();compose();break;
-  case 'check':grade(null);break;
-  case 'story':openStory(n);break;
-  case 'second':storyTurn=1;story();break;
-  case 'track':heard=true;say(trackId,!!script.male);break;
-  case 'pick':chooseTrack(n);break;
-  case 'save':backup();break;
-  case 'import':$('#file').click();break;
- }
-});
-root.addEventListener('input',ev=>{
- if(ev.target.id!=='query')return;
- const clean=s=>s.toLowerCase().replace(/[\u0591-\u05c7\u0301]/g,'').trim();
- let count=0;
- for(const el of document.querySelectorAll('.entry')){
-   const e=book.items[el.dataset.index];
-   el.hidden=!clean([e.he,e.ru,e.tr].join(' ')).includes(clean(ev.target.value));
-   if(!el.hidden)count++;
- }
- $('#empty').hidden=count>0;
-});
-root.addEventListener('change',ev=>{
- const el=ev.target;
- if(el.id==='file')return restore(el.files[0]);
- if(el.dataset.setting)profile[el.dataset.setting]=el.checked;
- if(el.id==='goal')profile.goal=+el.value;
- if(['host','reporter'].includes(el.id))profile[el.id]=el.value;
- if(el.id==='voice')profile.voice=el.value;
- stopAudio();refresh();persist();
-});
-async function boot(){
- await __wbg_init({module_or_path:bytes});
- book=JSON.parse(catalog());
- try{profile=await load()}catch{db=null;profile=fresh();notify('Не удалось открыть хранилище. Доступен временный режим.')}
- go('home');
- if('serviceWorker' in navigator&&location.protocol!=='file:'){
-   navigator.serviceWorker.register('./sw.js').catch(()=>notify('Не удалось сохранить приложение для офлайн-запуска.'));
- }
+  root.innerHTML = `<main class="lesson">${top}${body}</main>`;
+  window.scrollTo(0, 0);
 }
-boot().catch(err=>{console.error(err);root.textContent='Не удалось запустить курс. Обнови браузер и открой страницу снова.'});
+function compose() {
+  $("#parts").innerHTML = pieces.map((k) => he(order[k])).join(" ");
+  document
+    .querySelectorAll(".tile")
+    .forEach((el, k) => (el.disabled = pieces.includes(k)));
+}
+function grade(choice) {
+  if (graded || !task) return;
+  const s = profile.session,
+    { id, mode } = task,
+    e = book.items[id];
+  if (["listen", "dictate"].includes(mode) && !heard && !hinted) {
+    notify("Сначала включи запись.");
+    return;
+  }
+  if (mode === "write" && pieces.length !== order.length) {
+    notify("Используй все части слова или фразы.");
+    return;
+  }
+  if (mode === "dictate" && !$("#dictate").value.trim()) {
+    notify("Введи услышанное слово.");
+    return;
+  }
+  const text =
+    mode === "dictate"
+      ? $("#dictate").value
+      : pieces.map((k) => order[k]).join(e.he.includes(" ") ? " " : "");
+  const result = engine(profile, s, { id, mode, choice, text, hint: hinted });
+  graded = true;
+  profile.progress = result.progress;
+  profile.seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  if (mode === "show") {
+    persist();
+    turn();
+    return;
+  }
+  const passed = result.passed,
+    points = passed ? (hinted ? 3 : 10) : 0;
+  profile.xp += points;
+  s.points += points;
+  s.count++;
+  if (passed) s.score++;
+  profile.days[today()] = (profile.days[today()] || 0) + 1;
+  profile.history.push({ id, mode, day: today(), passed, hinted, choice });
+  profile.history = profile.history.slice(-500);
+  persist();
+  document
+    .querySelectorAll(".option,.tile,.key,#dictate,.actions button")
+    .forEach((el) => {
+      el.disabled = true;
+      if (el.dataset.do === "answer:" + id) el.classList.add("right");
+      else if (el.dataset.do === "answer:" + choice) el.classList.add("wrong");
+    });
+  const resultText = passed ? "Верно! +" + points + " XP" : "Разберём вместе";
+  const compare =
+    mode === "dictate"
+      ? `<p>Без огласовок — ${he(e.plain)}</p>`
+      : !passed && choice != null
+        ? `<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`
+        : "";
+  $("#feedback").innerHTML =
+    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${e.note}</div>${button("Дальше " + icon("arrow"), "next")}`;
+  $("#feedback").scrollIntoView({ block: "nearest" });
+}
+function finish() {
+  const s = profile.session;
+  profile.session = null;
+  task = null;
+  persist();
+  const unlockedStory = scenes.findLast(available);
+  root.innerHTML = `<main class="lesson"><div class="scene good">${$("#studio").innerHTML}</div>
+ <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>Верных ответов — ${s.score} из ${s.count}. Получено ${s.points} XP.</p>
+ ${unlockedStory && profile.sound ? button(icon("wave") + " " + unlockedStory.title, "story:" + scenes.indexOf(unlockedStory), "soft") : ""}${button("К маршруту", "home")} ${button("Ещё одно занятие", "start", "plain")}</main>`;
+  window.scrollTo(0, 0);
+}
+root.addEventListener("click", (ev) => {
+  const el = ev.target.closest("button");
+  if (!el || el.disabled) return;
+  if (el.dataset.say !== undefined) {
+    say(+el.dataset.say);
+    return;
+  }
+  const [key, arg] = el.dataset.do.split(":"),
+    n = Number(arg);
+  if (nav.some(([k]) => k === key)) return go(key);
+  switch (key) {
+    case "start":
+      return start("auto", null, !!profile.session);
+    case "chapter":
+      return start("auto", n === snapshot.unlocked ? null : n);
+    case "train":
+      return start(arg);
+    case "motion":
+      profile.motion = !profile.motion;
+      persist();
+      refresh();
+      el.innerHTML = icon(profile.motion ? "pause" : "play", 19);
+      break;
+    case "filter":
+      filter = arg;
+      go("book");
+      break;
+    case "entry":
+      stopAudio();
+      root.innerHTML = `<main class="lesson">${intro(n, true)}${button(icon("back") + " В справочник", "book")}</main>`;
+      window.scrollTo(0, 0);
+      break;
+    case "learn":
+      grade(null);
+      break;
+    case "answer":
+      grade(n);
+      break;
+    case "next":
+      turn();
+      break;
+    case "listen":
+      heard = true;
+      say(task.id);
+      break;
+    case "hint": {
+      hinted = true;
+      const e = book.items[task.id];
+      $("#feedback").innerHTML =
+        `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}. ${e.note}</p>`;
+      break;
+    }
+    case "key":
+      $("#dictate").value = ($("#dictate").value + arg).slice(0, 24);
+      break;
+    case "erase":
+      $("#dictate").value = $("#dictate").value.slice(0, -1);
+      break;
+    case "piece":
+      pieces.push(n);
+      compose();
+      break;
+    case "undo":
+      pieces.pop();
+      compose();
+      break;
+    case "check":
+      grade(null);
+      break;
+    case "story":
+      openStory(n);
+      break;
+    case "second":
+      storyTurn = 1;
+      story();
+      break;
+    case "track":
+      heard = true;
+      say(trackId, !!script.male);
+      break;
+    case "pick":
+      chooseTrack(n);
+      break;
+    case "save":
+      backup();
+      break;
+    case "import":
+      $("#file").click();
+      break;
+  }
+});
+root.addEventListener("input", (ev) => {
+  if (ev.target.id !== "query") return;
+  const clean = (s) =>
+    s
+      .toLowerCase()
+      .replace(/[\u0591-\u05c7\u0301]/g, "")
+      .trim();
+  let count = 0;
+  for (const el of document.querySelectorAll(".entry")) {
+    const e = book.items[el.dataset.index];
+    el.hidden = !clean([e.he, e.ru, e.tr].join(" ")).includes(
+      clean(ev.target.value),
+    );
+    if (!el.hidden) count++;
+  }
+  $("#empty").hidden = count > 0;
+});
+root.addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.id === "file") return restore(el.files[0]);
+  if (el.dataset.setting) profile[el.dataset.setting] = el.checked;
+  if (el.id === "goal") profile.goal = +el.value;
+  if (["host", "reporter"].includes(el.id)) profile[el.id] = el.value;
+  if (el.id === "voice") profile.voice = el.value;
+  stopAudio();
+  refresh();
+  persist();
+});
+async function boot() {
+  await __wbg_init({ module_or_path: bytes });
+  book = JSON.parse(catalog());
+  try {
+    profile = await load();
+  } catch {
+    db = null;
+    profile = fresh();
+    notify("Не удалось открыть хранилище. Доступен временный режим.");
+  }
+  go("home");
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(() =>
+        notify("Не удалось сохранить приложение для офлайн-запуска."),
+      );
+  }
+}
+boot().catch((err) => {
+  console.error(err);
+  root.textContent =
+    "Не удалось запустить курс. Обнови браузер и открой страницу снова.";
+});
