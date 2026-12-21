@@ -62,7 +62,7 @@ async function restore(file){
   }catch{notify('Не удалось прочитать копию Metalingo. Текущий прогресс сохранён.')}
 }
 function stopAudio(){
-  playToken++;if(activeAudio){activeAudio.pause();activeAudio=null}
+  playToken++;if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel();if(activeAudio){activeAudio.pause();activeAudio=null}
   document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
 }
 function say(id,low=null){
@@ -80,5 +80,30 @@ function say(id,low=null){
     audio.playbackRate=profile.slow?.78:1;audio.onended=play;
     audio.play().catch(()=>{if(token===playToken){stopAudio();notify('Звук недоступен. Попробуй нажать ещё раз.')}});
   };
-  play();
+  const item=book.items[id];
+  const chosen=profile[male?'reporter':'host'];
+  const local=chosen&&installedVoices().find(v=>v.voiceURI===chosen);
+  const usesWords=['Слова','Фразы','Диалоги'].includes(book.chapters[item.chapter].kind);
+  if(local&&usesWords&&!['shem','sham','drinkm','drinkf','wantm','wantf'].includes(item.id)){
+    const speech=new SpeechSynthesisUtterance(item.he);
+    speech.voice=local;speech.lang=local.lang;speech.rate=profile.slow?.72:.92;
+    speech.onerror=play;
+    speech.onend=()=>{if(token===playToken)stopAudio()};
+    window.speechSynthesis.speak(speech);
+  }else play();
 }
+
+// Only enumerate on-device voices and populate options using text nodes.
+function installedVoices(){
+  return window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^(he|iw)(-|$)/i.test(v.lang))||[];
+}
+function fillVoiceSelectors(){
+  for(const field of ['host','reporter']){
+    const select=document.getElementById(field);
+    if(!select)continue;
+    select.replaceChildren(new Option('Встроенный',''));
+    for(const v of installedVoices())select.add(new Option(v.name,v.voiceURI));
+    select.value=installedVoices().some(v=>v.voiceURI===profile[field])?profile[field]:'';
+  }
+}
+window.speechSynthesis?.addEventListener('voiceschanged',fillVoiceSelectors);

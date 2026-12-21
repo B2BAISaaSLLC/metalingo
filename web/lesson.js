@@ -9,6 +9,7 @@ function go(name){
   stopAudio();storyMode=false;task=null;
   tab=name;refresh();
   root.innerHTML=header()+({home,book:library,practice,person:settings})[tab]();
+  if(tab==='person')fillVoiceSelectors();
   window.scrollTo(0,0);
 }
 function start(mode='auto',focus=null,resume=false){
@@ -162,6 +163,7 @@ root.addEventListener('change',ev=>{
  if(el.id==='file')return restore(el.files[0]);
  if(el.dataset.setting)profile[el.dataset.setting]=el.checked;
  if(el.id==='goal')profile.goal=+el.value;
+ if(['host','reporter'].includes(el.id))profile[el.id]=el.value;
  if(el.id==='voice')profile.voice=el.value;
  stopAudio();refresh();persist();
 });

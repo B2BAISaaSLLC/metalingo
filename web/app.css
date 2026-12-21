@@ -173,3 +173,4 @@ summary{cursor:pointer;font-weight:900}
 .keyboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:6px;margin:12px auto}
 .key{border-radius:9px;background:#fff;border:1px solid var(--stroke);box-shadow:0 2px var(--stroke)}
 .key:hover{background:#ffefb5}
+label select{max-width:60%}

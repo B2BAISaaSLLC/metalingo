@@ -79,6 +79,9 @@ function settings(){
  <h2>Настройки</h2>
  <label>Цель на день<select id="goal">${[5,8,12].map(n=>`<option value="${n}" ${profile.goal===n?'selected':''}>${n} заданий</option>`).join('')}</select></label>
  <label>Озвучка<select id="voice">${[['alternate','По очереди'],['high','Тамар'],['low','Эйтан']].map(([k,t])=>`<option value="${k}" ${profile.voice===k?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Голос Тамар<select id="host"></select></label>
+ <label>Голос Эйтана<select id="reporter"></select></label>
+ <small>В списке доступны установленные на устройстве голоса иврита для слов и фраз. Буквы и похожие чтения звучат из встроенных записей.</small>
  <small>Тамар озвучена моделью Noa. Для Эйтана у того же голоса понижены тон и форманты.</small>
  ${list.map(([k,t])=>`<label>${t}<input type="checkbox" data-setting="${k}" ${profile[k]?'checked':''}></label>`).join('')}
  <h2>Данные на этом устройстве</h2>
