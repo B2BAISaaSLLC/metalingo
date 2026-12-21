@@ -128,6 +128,7 @@ with sync_playwright() as pw:
         click('home')
     for n in range(4):
         click('practice')
+        click('stories')
         click('story:'+str(n))
         fit()
         for turn in range(2):

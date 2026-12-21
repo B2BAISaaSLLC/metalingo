@@ -314,7 +314,12 @@ root.addEventListener("click", (ev) => {
     case "check":
       grade(null);
       break;
+    case "stories":
+    case "drills":
+      storyList=key==="stories";
+      return go("practice");
     case "story":
+      storyList=true;
       openStory(n);
       break;
     case "second":

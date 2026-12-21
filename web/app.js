@@ -152,9 +152,11 @@ function grammar() {
     .map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`)
     .join("");
 }
+let storyList = false;
 function practice() {
   return `<main class="wrap narrow"><h1>Практика</h1>
- ${[
+ <div class="tabs">${button("Задания","drills",storyList?"":"active")}${button("Истории","stories",storyList?"active":"")}</div>
+ ${storyList?sceneList():[
    ["due", "replay", "Пора повторить", snapshot.due],
    ["errors", "target", "Мои ошибки", snapshot.mistakes],
    ["read", "book", "Чтение"],
@@ -162,10 +164,11 @@ function practice() {
    ["agree", "edit", "Формы глагола"],
    ["reverse", "back", "С русского на иврит"],
    ["listen", "wave", "На слух"],
-   ["write", "edit", "Собрать слово или фразу"],
-   ["plain", "book", "Чтение без огласовок"],
+   ["write", "edit", "Сборка"],
+   ["plain", "book", "Без огласовок"],
    ["dictate", "edit", "Диктант"],
  ]
+   .filter(([, , , n])=>n!==0)
    .map(([key, i, title, n]) =>
      button(
        `${icon(i)}<strong>${title}</strong>${n ?? ""} ${icon("right")}`,
@@ -174,7 +177,7 @@ function practice() {
      ),
    )
    .join("")}
- <h2>Истории</h2>${sceneList()}</main>`;
+ </main>`;
 }
 function settings() {
   const list = [
