@@ -4,3 +4,4 @@ pub mod catalog;
 pub fn catalog() -> String {
     serde_json::to_string(&catalog::Catalog::load()).unwrap()
 }
+mod memory;
