@@ -46,12 +46,12 @@ function home(){
  }).join('')}</div></div>${goal()}</main>`;
 }
 function library(){
- const groups=['Буквы','Чтение','Слова','Фразы','Грамматика'];
- const visible=book.items.map((e,i)=>[e,i]).filter(([e])=>book.chapters[e.chapter].kind===filter);
+ const groups=['Буквы','Чтение','Слова','Фразы','Изученные','Грамматика'];
+ const visible=book.items.map((e,i)=>[e,i]).filter(([e,i])=>filter==='Изученные'?snapshot.progress.seen.includes(i):book.chapters[e.chapter].kind===filter);
  return `<main class="wrap narrow"><h1>Справочник</h1>
  <div class="tabs">${groups.map(t=>button(t,'filter:'+t,filter===t?'active':'')).join('')}</div>
  ${filter==='Грамматика'?grammar():`<input id="query" type="search" placeholder="Поиск на русском или иврите" aria-label="Поиск">
- <div class="library">${visible.map(([e,i])=>`<article class="entry" data-index="${i}"><button data-do="entry:${i}">${he(e.he)} <span>${e.ru}</span>${done(i)?icon('ok',17):''}</button>${voice(i)}</article>`).join('')}</div><p id="empty" hidden>Ничего не нашлось. Попробуй другую часть слова.</p>`}
+ <div class="library">${visible.map(([e,i])=>`<article class="entry" data-index="${i}"><button data-do="entry:${i}">${he(e.he)} <span>${e.ru}</span>${done(i)?icon('ok',17):''}</button>${voice(i)}</article>`).join('')}</div><p id="empty" ${visible.length?"hidden":""}>Ничего не нашлось. Новые записи появляются после знакомства в курсе.</p>`}
  </main>`;
 }
 function grammar(){
@@ -67,7 +67,7 @@ function grammar(){
 }
 function practice(){
  return `<main class="wrap narrow"><h1>Практика</h1><p>Выбери, что повторить. Здесь встречается только знакомый материал.</p>
- ${[['due','replay','Пора повторить',snapshot.due],['errors','target','Работа над ошибками',snapshot.mistakes],['read','book','Чтение'],['reverse','back','С русского на иврит'],['listen','wave','На слух'],['write','edit','Сборка слов и фраз']].map(([key,i,title,n])=>button(`${icon(i)}<strong>${title}</strong>${n??''} ${icon('right')}`,'train:'+key,'rowBtn')).join('')}
+ ${[['due','replay','Пора повторить',snapshot.due],['errors','target','Работа над ошибками',snapshot.mistakes],['read','book','Чтение'],['reverse','back','С русского на иврит'],['listen','wave','На слух'],['write','edit','Сборка слов и фраз'],['plain','book','Чтение без огласовок'],['dictate','edit','Диктант']].map(([key,i,title,n])=>button(`${icon(i)}<strong>${title}</strong>${n??''} ${icon('right')}`,'train:'+key,'rowBtn')).join('')}
  <h2>Из студии</h2>${button(icon('speaker')+'<strong>Две записи из Хайфы</strong>'+icon('right'),'story','rowBtn')}
  <p>В этом сюжете нужно знать слова «имя» и «там».</p></main>`;
 }

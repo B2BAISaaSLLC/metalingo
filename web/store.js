@@ -23,9 +23,9 @@ function valid(a){
     !['alternate','high','low'].includes(a.voice)||![5,8,12].includes(a.goal)||
     !['motion','sound','large','slow'].every(k=>typeof a[k]==='boolean')||
     !Array.isArray(a.history)||a.history.length>500||
-    (a.session&&(!['auto','errors','due','listen','read','write','reverse'].includes(a.session.mode)||
+    (a.session&&(!['auto','errors','due','listen','read','write','reverse','dictate','plain'].includes(a.session.mode)||
      !uint(a.session.count)||!uint(a.session.score)||!uint(a.session.points))))throw Error('Формат файла не поддерживается');
-  engine(a);return a;
+  const state=engine(a);if(a.session?.focus!=null&&a.session.focus>state.unlocked)throw Error();return a;
 }
 async function load(){
   const initial=await new Promise((ok,fail)=>{

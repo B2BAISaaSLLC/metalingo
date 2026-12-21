@@ -169,3 +169,7 @@ summary{cursor:pointer;font-weight:900}
  .tabs button{padding-inline:9px}
  nav button{font-size:12px;padding:5px}
 }
+#dictate{display:block;width:100%;border:2px solid var(--ink);border-radius:14px;padding:8px 18px;font-size:calc(34px * var(--scale));background:white}
+.keyboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:6px;margin:12px auto}
+.key{border-radius:9px;background:#fff;border:1px solid var(--stroke);box-shadow:0 2px var(--stroke)}
+.key:hover{background:#ffefb5}
