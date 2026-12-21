@@ -37,7 +37,7 @@
 <use href="#block" x="0" y="266"/><use href="#block" x="54" y="301"/><use href="#block" x="116" y="322"/><use href="#block" x="943" y="300"/>
 <path fill="#41406a" d="M0 329h72v21h51v-9h49v39h86v-9h54v-14h44v26h56v17h159v-38h46v16h61v-31h63v4h99v-41h57v14h41v-21h62v155H0z"/>
 <path stroke="#69577d" stroke-width="8" d="M0 354h53m-37 18h50m277 18h58m555-49h44"/>
-<g class="line"><path stroke="#433758" d="M72 360V36"/><circle fill="#ffc558" cx="72" cy="34" r="6" class="fine"/>
+<g class="line" transform="translate(-29 -8) scale(.71)"><path stroke="#433758" d="M72 360V36"/><circle fill="#ffc558" cx="72" cy="34" r="6" class="fine"/>
  <g id="flag" stroke="none"><path fill="#fffefa" d="M72 44c45 13 77-11 124 1v89c-48-12-79 12-124-1z"/>
  <path stroke="#235aca" stroke-width="10" fill="none" d="M72 58c45 13 77-11 124 1M72 119c45 13 77-11 124 1"/>
  <path d="M134 70l16 28h-32zM134 108l16-28h-32z" fill="none" stroke="#235aca" stroke-width="3.6" stroke-linejoin="miter"/></g>
@@ -50,7 +50,7 @@
 @keyframes t-wave{0%,33%,55%,100%{transform:rotate(-6deg)}39%,49%{transform:rotate(10deg)}44%{transform:rotate(4deg)}}
 #tamar .eyes{animation-delay:-2.1s}
 </style>
-<g id="tamar" class="line">
+<g id="tamar" class="line" transform="translate(-16 0)">
  <path fill="#48253c" d="M168 151Q103 115 89 173Q53 176 69 218Q19 246 59 283Q17 318 58 347Q38 405 119 422L292 393L318 242Z"/>
  <path fill="#ffb227" d="M68 453Q74 330 173 322L246 309Q326 307 352 451Z"/>
  <path fill="#ffe478" stroke="none" d="M75 417Q90 332 170 327L182 350Q104 345 75 417"/>
@@ -86,7 +86,7 @@
 @keyframes nod{0%,30%,50%,70%,100%{transform:rotate(0)}38%,58%{transform:rotate(-5deg) translateY(3px)}85%{transform:rotate(3deg)}}
 #eitan .eyes{animation-delay:-3.3s}
 </style>
-<g id="eitan" class="line">
+<g id="eitan" class="line" transform="translate(21 0)">
  <path fill="#146c91" d="M653 451Q665 308 759 304L855 296Q950 323 974 455Z"/>
  <path fill="#36bfd0" stroke="none" d="M855 301Q947 331 966 439Q930 364 860 347Z"/>
  <path fill="#e1fff5" d="M739 321L772 453H841L845 313Z"/>
@@ -161,4 +161,57 @@
  </g>
 </g>
 <g id="stars"><use href="#shine" x="371" y="240"/><use href="#shine" x="617" y="144"/><use href="#shine" x="674" y="300"/><use href="#shine" x="474" y="106"/></g>
+<!-- Mixing desk, ribbon microphone and channel level lamps -->
+<style>
+#meter rect{transform-box:fill-box;transform-origin:bottom;animation:levels .8s steps(4) infinite alternate}
+#meter rect:nth-child(2n){animation-delay:-.4s}
+#meter rect:nth-child(3n){animation-delay:-.15s}
+@keyframes levels{from{transform:scaleY(.28)}to{transform:scaleY(.6)}}
+.playing #meter rect,.good #meter rect{animation-name:peak;animation-duration:.25s}
+@keyframes peak{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+#lamp{animation:onair 2s ease-out infinite}
+@keyframes onair{50%{fill:#fff4ab}}
+#slider{animation:ride 4.8s ease-in-out infinite}
+@keyframes ride{0%,30%,100%{transform:none}43%,73%{transform:translateX(-22px)}}
+</style>
+<g class="line">
+ <path fill="#f8855a" d="M0 437H1000V480H0"/>
+ <path stroke="#ffca70" d="M0 446H1000"/>
+ <path fill="none" stroke-width="8" d="M95 450Q62 435 41 455T-10 457M635 451Q676 475 730 449"/>
+ <g transform="translate(28 384)">
+  <rect x="17" y="12" width="193" height="62" rx="14" fill="#22203e"/>
+  <rect x="10" y="6" width="193" height="62" rx="14" fill="#fff1cd"/>
+  <rect x="19" y="15" width="175" height="44" rx="8" fill="#cf3342" stroke="none"/>
+  <circle id="lamp" cx="46" cy="37" r="8" fill="#ffb687" stroke="none"/>
+  <path d="M68 28H81V46H68ZM92 46V28L105 46V28M125 46L132 28 139 46M128 40H136M150 28V46M162 46V28H173Q180 40 162 38L175 46" fill="none" stroke="#fff1ca" stroke-width="4"/>
+ </g>
+ <path fill="#433d68" d="M574 454q1-18 46-18t46 18Z"/>
+ <path fill="#ffbc41" d="M614 442V390H628V442Z"/>
+ <g transform="rotate(-13 621 387)">
+  <rect x="587" y="319" width="68" height="84" rx="32" fill="#ffb537"/>
+  <path fill="none" stroke="#fff1ac" d="M598 361q-2-29 19-30"/>
+  <path fill="none" d="M589 350h18m-18 13h18m-18 13h18m34-26h13m-13 13h13m-13 13h13"/>
+  <path fill="none" stroke-width="10" d="M578 370Q577 417 621 417T664 370"/>
+ </g>
+ <path fill="#554e7c" d="M696 461L718 396H965L986 461V482H696Z"/>
+ <path fill="#8682b1" d="M696 461L718 396H965L986 461Z"/>
+ <rect x="728" y="407" rx="4" width="87" height="42" fill="#201d40" class="fine"/>
+ <g id="meter" fill="#5dffd2" stroke="none">
+  <rect x="735" y="420" width="7" height="22"/><rect x="746" y="413" width="7" height="29"/>
+  <rect x="757" y="418" width="7" height="24"/><rect x="768" y="412" width="7" height="30"/>
+  <rect x="779" y="421" width="7" height="21"/><rect x="790" y="415" width="7" height="27"/>
+  <rect x="801" y="423" width="7" height="19"/>
+ </g>
+ <path d="M840 414h111m-113 24h118"/>
+ <rect x="856" y="428" width="16" height="20" rx="4" fill="#ffcb55" class="fine"/>
+ <g id="slider">
+  <rect x="914" y="407" width="16" height="18" rx="4" fill="#fff3cd" class="fine"/>
+  <path fill="#af6044" d="M1001 356L966 369L912 372Q897 374 899 395L899 408Q909 422 919 409L923 396Q935 402 942 395Q954 406 965 391L1005 386"/>
+  <path fill="none" class="fine" d="M921 397L924 386M942 395L944 384"/>
+ </g>
+</g>
+<g fill="#211e3b">
+ <ellipse cx="432" cy="436" rx="35" ry="20"/><ellipse cx="554" cy="436" rx="33" ry="20"/>
+ <path d="M428 453l3-9m12 8 1-7m99 7-1-8m13 8v-7" stroke="#51486c" stroke-width="4" stroke-linecap="round"/>
+</g>
 </svg>
