@@ -49,8 +49,9 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
     let p = &mut r.progress;
     if p.step > 10_000_000
         || p.seen.iter().any(|&i| i >= b.items.len())
+        || r.focus.is_some_and(|i| i >= b.chapters.len())
         || r.day > 1_000_000
-        || p.skills.len() > b.items.len() * 4
+        || p.skills.len() > b.items.len() * MODES.len()
     {
         return None;
     }
@@ -74,7 +75,11 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         let pass = match a.mode.as_str() {
             "show" => true,
             "write" => a.text.as_deref() == Some(item.he.as_str()),
-            "read" | "reverse" | "listen" => a.choice == Some(a.id),
+            "dictate" => a
+                .text
+                .as_deref()
+                .is_some_and(|word| word.trim() == item.plain),
+            "plain" | "read" | "reverse" | "listen" => a.choice == Some(a.id),
             _ => return None,
         };
         if a.mode != "show" && !p.seen.contains(&a.id) {
@@ -129,7 +134,20 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         let local = item.chapter == chapter;
         for mode in MODES {
             let m = p.get(n, mode);
-            if mode == "listen" && !r.sound {
+            if matches!(mode, "dictate" | "plain") {
+                if group.kind != "Слова" || levels[n] < 2 {
+                    continue;
+                }
+                // Don't ask for an isolated reading of an ambiguous consonantal skeleton.
+                if mode == "plain"
+                    && b.items
+                        .iter()
+                        .any(|e| e.id != item.id && e.plain == item.plain)
+                {
+                    continue;
+                }
+            }
+            if matches!(mode, "dictate" | "listen") && !r.sound {
                 continue;
             }
             if mode == "write"
@@ -148,6 +166,9 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     continue;
                 } else if levels[n] < 2 && m.correct == 0 {
                     let order = match mode {
+                        "write" if group.kind == "Диалоги" || (levels[n] == 1 && n % 3 == 0) => {
+                            49
+                        }
                         "read" => 48,
                         "reverse" => 46,
                         "listen" => {
@@ -183,7 +204,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     "Тренировка",
                 )
             };
-            if mode != "write"
+            if !matches!(mode, "write" | "dictate")
                 && (group.start..group.end)
                     .filter(|i| p.seen.contains(i))
                     .take(2)
@@ -199,7 +220,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         .into_iter()
         .max_by_key(|x| x.0)
         .map(|(_, mut t)| {
-            if t.mode != "show" && t.mode != "write" {
+            if !matches!(t.mode.as_str(), "show" | "write" | "dictate") {
                 let x = &b.items[t.id];
                 let g = &b.chapters[x.chapter];
                 let wrong = p.get(t.id, &t.mode).confused;
@@ -279,9 +300,13 @@ mod tests {
                 };
                 let a = Answer {
                     id: t.id,
-                    mode: t.mode,
+                    mode: t.mode.clone(),
                     choice: click,
-                    text: Some(b.items[t.id].he.clone()),
+                    text: Some(if t.mode == "dictate" {
+                        b.items[t.id].plain.clone()
+                    } else {
+                        b.items[t.id].he.clone()
+                    }),
                     hint: profile == 3 && step % 9 == 0,
                 };
                 req = Request {

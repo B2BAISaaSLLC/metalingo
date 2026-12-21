@@ -12,6 +12,7 @@ pub struct Chapter {
 #[derive(Serialize, Debug)]
 pub struct Entry {
     pub id: String,
+    pub plain: String,
     pub he: String,
     pub ru: String,
     pub tr: String,
@@ -42,6 +43,18 @@ impl Catalog {
                 assert_eq!(f.len(), 6);
                 book.add(Entry {
                     id: f[0].into(),
+                    plain: match f[0] {
+                        "ima" => "אימא".into(),
+                        "woman" => "אישה".into(),
+                        "where" => "איפה".into(),
+                        "morning" => "בוקר טוב".into(),
+                        "fine" => "הכול בסדר".into(),
+                        "shva" => "שמי".into(),
+                        _ => f[1]
+                            .chars()
+                            .filter(|c| ('א'..='ת').contains(c) || *c == ' ')
+                            .collect(),
+                    },
                     he: f[1].into(),
                     ru: f[2].into(),
                     tr: f[3].into(),
@@ -86,6 +99,7 @@ impl Catalog {
                     let clips = words.map(|e| e.id.clone()).to_vec();
                     book.add(Entry {
                         id: clips.join("-"),
+                        plain: words.map(|e| e.plain.as_str()).join(" "),
                         he: words.map(|e| e.he.as_str()).join(" "),
                         ru,
                         tr: words.map(|e| e.tr.as_str()).join(" "),
