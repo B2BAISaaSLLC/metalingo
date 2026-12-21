@@ -1,0 +1,144 @@
+use serde::Serialize;
+
+#[derive(Serialize, Debug)]
+pub struct Chapter {
+    pub kind: String,
+    pub title: String,
+    pub description: String,
+    pub start: usize,
+    pub end: usize,
+}
+
+#[derive(Serialize, Debug)]
+pub struct Entry {
+    pub id: String,
+    pub he: String,
+    pub ru: String,
+    pub tr: String,
+    pub note: String,
+    pub chapter: usize,
+    pub clips: Vec<String>,
+}
+
+#[derive(Serialize, Debug, Default)]
+pub struct Catalog {
+    pub chapters: Vec<Chapter>,
+    pub items: Vec<Entry>,
+}
+
+impl Catalog {
+    pub fn load() -> Self {
+        let mut book = Self::default();
+        for row in include_str!("../content/he.txt").lines() {
+            if let Some(header) = row.strip_prefix('#') {
+                let mut fields = header.split('|');
+                book.add_chapter(
+                    fields.next().unwrap(),
+                    fields.next().unwrap(),
+                    fields.next().unwrap(),
+                );
+            } else {
+                let f: Vec<_> = row.split('|').collect();
+                assert_eq!(f.len(), 6);
+                book.add(Entry {
+                    id: f[0].into(),
+                    he: f[1].into(),
+                    ru: f[2].into(),
+                    tr: f[3].into(),
+                    note: f[5].into(),
+                    chapter: book.chapters.len() - 1,
+                    clips: vec![f[0].into()],
+                });
+            }
+        }
+        book.add_chapter("Диалоги","Заказ в студии","Гости уже в пути. Кто ест, а кто пьёт? Глагол в настоящем времени согласуется с человеком по роду. Собери фразы для ведущей.");
+        // Only combine attested forms. Drinking and eating have disjoint object sets.
+        for (person, gender) in [
+            ("boy", "m"),
+            ("girl", "f"),
+            ("man", "m"),
+            ("woman", "f"),
+            ("hu", "m"),
+            ("hi", "f"),
+        ] {
+            for verb in ["eat", "drink", "want"] {
+                let form = format!("{verb}{gender}");
+                let food = ["bread", "apple", "salad", "cheese"];
+                let drink = ["tea", "water", "juice", "coffee"];
+                for noun in food.into_iter().chain(drink) {
+                    if (verb == "eat" && drink.contains(&noun))
+                        || (verb == "drink" && food.contains(&noun))
+                    {
+                        continue;
+                    }
+                    let words = [person, form.as_str(), noun]
+                        .map(|id| book.items.iter().find(|e| e.id == id).unwrap());
+                    let ru = format!(
+                        "{} {} {}",
+                        words[0].ru,
+                        words[1].ru.split(" (").next().unwrap(),
+                        match (verb, noun) {
+                            ("eat" | "want", "apple") => "яблоко",
+                            (_, "water") => "воду",
+                            _ => &words[2].ru,
+                        }
+                    );
+                    let clips = words.map(|e| e.id.clone()).to_vec();
+                    book.add(Entry {
+                        id: clips.join("-"),
+                        he: words.map(|e| e.he.as_str()).join(" "),
+                        ru,
+                        tr: words.map(|e| e.tr.as_str()).join(" "),
+                        note: format!(
+                            "{} — {}. Форма «{}» согласуется с подлежащим.",
+                            words[0].he,
+                            if gender == "m" {
+                                "мужской род"
+                            } else {
+                                "женский род"
+                            },
+                            words[1].he
+                        ),
+                        chapter: book.chapters.len() - 1,
+                        clips,
+                    });
+                }
+            }
+        }
+        book
+    }
+    fn add_chapter(&mut self, kind: &str, title: &str, description: &str) {
+        self.chapters.push(Chapter {
+            kind: kind.into(),
+            title: title.into(),
+            description: description.into(),
+            start: self.items.len(),
+            end: self.items.len(),
+        });
+    }
+    fn add(&mut self, e: Entry) {
+        self.items.push(e);
+        self.chapters.last_mut().unwrap().end = self.items.len();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+    #[test]
+    fn validate_source() {
+        let b = Catalog::load();
+        let mut ids = BTreeSet::new();
+        for item in &b.items {
+            assert!(ids.insert(item.id.clone()));
+            assert!(!item.he.is_empty() && !item.ru.is_empty() && !item.tr.is_empty());
+            for id in &item.clips {
+                assert!(ids.contains(id));
+            }
+            assert!(!item.ru.contains("пьёт хлеб") && !item.ru.contains("ест кофе"));
+        }
+        assert_eq!(b.items.iter().filter(|e| e.clips.len() > 1).count(), 96);
+        assert!(b.chapters.iter().all(|c| c.end - c.start >= 2));
+    }
+}
