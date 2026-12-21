@@ -48,6 +48,10 @@
 @keyframes t-listen{0%,30%,100%{transform:rotate(2deg)}35%,55%{transform:rotate(-4deg)}60%,65%{transform:rotate(0)}}
 #tamar-hand{transform-origin:335px 377px;animation:t-wave 6s ease-in-out infinite}
 @keyframes t-wave{0%,33%,55%,100%{transform:rotate(-6deg)}39%,49%{transform:rotate(10deg)}44%{transform:rotate(4deg)}}
+.good #tamar-hand{animation:cheer 1.15s ease-out}
+@keyframes cheer{0%,100%{transform:none}25%{transform:rotate(-12deg) translateY(-13px)}40%,70%{transform:rotate(-4deg) translateY(-6px)}55%{transform:rotate(-11deg) translateY(-10px)}}
+.retry #eitan-head{animation:curious .6s ease-out both}
+@keyframes curious{to{transform:rotate(-8deg) translateY(3px)}}
 #tamar .eyes{animation-delay:-2.1s}
 </style>
 <g id="tamar" class="line" transform="translate(-16 0)">
@@ -120,7 +124,7 @@
 #grin,#stars,#puzzled{display:none}
 .good #grin,.good #stars,.retry #puzzled{display:inline}
 .good #deadpan,.retry #deadpan{display:none}
-.good #nikud{animation:hop .85s both;transform-origin:517px 427px}
+.good #nikud,.good #paws{animation:hop .85s both;transform-origin:517px 427px}
 @keyframes hop{0%,100%{transform:none}14%{transform:translateY(7px) scale(1.03,.96)}39%{transform:translateY(-46px) rotate(5deg)}55%{transform:translateY(-42px) rotate(7deg)}75%{transform:translateY(4px) scale(1.04,.95)}89%{transform:translateY(-6px)}}
 .good #stars{animation:sparks 1.1s both;transform-origin:515px 273px}
 @keyframes sparks{0%,15%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-35px)}}
@@ -183,7 +187,7 @@
   <rect x="10" y="6" width="193" height="62" rx="14" fill="#fff1cd"/>
   <rect x="19" y="15" width="175" height="44" rx="8" fill="#cf3342" stroke="none"/>
   <circle id="lamp" cx="46" cy="37" r="8" fill="#ffb687" stroke="none"/>
-  <path d="M68 28H81V46H68ZM92 46V28L105 46V28M125 46L132 28 139 46M128 40H136M150 28V46M162 46V28H173Q180 40 162 38L175 46" fill="none" stroke="#fff1ca" stroke-width="4"/>
+  <path d="M75 30Q92 22 92 37T75 44M78 37H91M117 26V48M117 30Q102 30 102 37T117 44Q132 44 132 37T117 30M142 28V46L156 28V46M167 46V28H175Q188 38 175 39H167" fill="none" stroke="#fff1ca" stroke-width="4"/>
  </g>
  <path fill="#433d68" d="M574 454q1-18 46-18t46 18Z"/>
  <path fill="#ffbc41" d="M614 442V390H628V442Z"/>
@@ -208,10 +212,10 @@
   <rect x="914" y="407" width="16" height="18" rx="4" fill="#fff3cd" class="fine"/>
   <path fill="#af6044" d="M1001 356L966 369L912 372Q897 374 899 395L899 408Q909 422 919 409L923 396Q935 402 942 395Q954 406 965 391L1005 386"/>
   <path fill="none" class="fine" d="M921 397L924 386M942 395L944 384"/>
-  <path fill="#36bfd0" d="M968 363L1014 342L1025 394L977 400Z"/>
+  <path fill="#36bfd0" d="M968 363L1044 319L1044 396L977 400Z"/>
  </g>
 </g>
-<g fill="#211e3b">
+<g id="paws" fill="#211e3b">
  <ellipse cx="432" cy="436" rx="35" ry="20"/><ellipse cx="554" cy="436" rx="33" ry="20"/>
  <path d="M428 453l3-9m12 8 1-7m99 7-1-8m13 8v-7" stroke="#51486c" stroke-width="4" stroke-linecap="round"/>
 </g>

@@ -53,7 +53,7 @@ a{color:inherit}
 <h1>Две записи с одной подписью</h1>
 <p>Эйтан подписал обе дорожки <b class="he" dir="rtl" lang="he">שם</b>. Помоги Тамар разобрать архив перед праздничным эфиром. Что слышно в записи?</p>
 <div class="row actions">
-<button id="listen"><span aria-hidden="true">▶</span> Слушать</button>
+<button id="listen"><span aria-hidden="true">&#9654;&#65038;</span> Слушать</button>
 <button class="link" id="hint">Показать подсказку</button>
 </div>
 <div class="row" id="options">
@@ -84,7 +84,8 @@ function setMotion(paused) {
   motion.textContent = paused ? 'Включить анимацию' : 'Пауза анимации';
 }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-if(reduce.matches) motion.hidden = true;
+motion.hidden = reduce.matches;
+reduce.addEventListener('change', () => {motion.hidden = reduce.matches;});
 motion.onclick = () => setMotion(!document.body.classList.contains('paused'));
 $('#hint').onclick = showHint;
 $('#listen').onclick = async () => {
@@ -97,7 +98,7 @@ $('#listen').onclick = async () => {
     if(!ready) answer.textContent = 'Выбери значение слова из записи.';
     ready = true;
   } catch {
-    showHint();
+    if (clip.id === current && next.hidden) showHint();
   }
 };
 for (const choice of choices) choice.onclick = () => {
