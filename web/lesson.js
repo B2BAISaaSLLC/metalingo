@@ -133,7 +133,7 @@ function turn() {
         known.has(l),
       );
       body += `<input id="dictate" dir="rtl" lang="he" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Слово на иврите">
-       <div class="keyboard" dir="rtl">${keys.map((k) => button(he(k), "key:" + k, "key")).join("")}</div>
+       <div class="keyboard" dir="rtl">${keys.map((k) => button(he(k), "key:" + k, "key")).join("")}${e.plain.includes(" ")?button("Пробел","key: ","key space"):""}</div>
        <div class="actions">${button("Стереть", "erase", "soft")}${button("Проверить", "check")}</div>`;
     } else if (m === "write") {
       const units = e.he.includes(" ") ? e.he.split(" ") : glyphs(e.he);

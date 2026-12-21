@@ -1,5 +1,5 @@
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Serialize, Debug)]
 pub struct Chapter {
@@ -36,6 +36,10 @@ pub struct Catalog {
 impl Catalog {
     pub fn load() -> Self {
         let mut book = Self::default();
+        let mut spellings: BTreeMap<_, _> = include_str!("../content/spelling.txt")
+            .lines()
+            .map(|line| line.split_once('|').unwrap())
+            .collect();
         for row in include_str!("../content/he.txt").lines() {
             if row == "@cafe" {
                 book.cafe();
@@ -51,18 +55,11 @@ impl Catalog {
                 assert_eq!(f.len(), 6);
                 book.add(Entry {
                     id: f[0].into(),
-                    plain: match f[0] {
-                        "ima" => "אימא".into(),
-                        "woman" => "אישה".into(),
-                        "where" => "איפה".into(),
-                        "morning" => "בוקר טוב".into(),
-                        "fine" => "הכול בסדר".into(),
-                        "shva" => "שמי".into(),
-                        _ => f[1]
-                            .chars()
+                    plain: spellings.remove(f[0]).map(String::from).unwrap_or_else(|| {
+                        f[1].chars()
                             .filter(|c| ('א'..='ת').contains(c) || *c == ' ')
-                            .collect(),
-                    },
+                            .collect()
+                    }),
                     he: f[1].into(),
                     ru: f[2].into(),
                     tr: f[3].into(),
@@ -72,6 +69,10 @@ impl Catalog {
                 });
             }
         }
+        assert!(
+            spellings.is_empty(),
+            "Unused spelling override: {spellings:?}"
+        );
         let mut distinct = BTreeSet::new();
         for entry in &book.items {
             if !distinct.insert(&entry.plain) {

@@ -929,3 +929,5 @@ label select {
 
 .sentence { font-size: calc(clamp(26px, 6vw, 42px) * var(--scale)); line-height: 1.8; }
 .gap { display: inline-block; min-width: 1.7em; color: var(--blue); border-bottom: 3px solid currentColor; }
+
+.keyboard .space { grid-column: span 3; font-size: 15px; }

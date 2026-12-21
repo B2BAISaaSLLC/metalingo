@@ -1,0 +1,21 @@
+ima|אימא
+woman|אישה
+where|איפה
+morning|בוקר טוב
+fine|הכול בסדר
+two|שתיים
+cash|מזומן
+tomato|עגבנייה
+withcash|במזומן
+now|עכשיו
+early|מוקדם
+late|מאוחר
+second|שנייה
+noon|צוהריים
+month|חודש
+table|שולחן
+chair|כיסא
+bed|מיטה
+clocktwo|השעה שתיים
+paper|עיתון
+story|סיפור
