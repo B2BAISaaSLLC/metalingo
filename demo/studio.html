@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metalingo · Слышишь, Израиль?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#211e3b;background:#fffaef;font:17px/1.35 system-ui,sans-serif}
+main{width:min(100%,760px);margin:auto;padding:0 20px 20px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:68px}
+strong{font-size:24px;letter-spacing:-1.3px;font-weight:900;color:#193eb0}
+small,footer,button{font-weight:700}
+small{font-size:13px}
+button{color:inherit;background:#fffdf6;font-size:16px;border:2px solid #211e3b;border-radius:16px;padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 #211e3b;touch-action:manipulation}
+button:hover{background:#ffefb5}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,a:focus-visible{outline:4px solid #148cad;outline-offset:4px}
+button:disabled{cursor:default}
+.scene{border-radius:24px;overflow:hidden;border:3px solid #211e3b;background:#ffbb97}
+.scene svg{display:block;width:100%}
+h1{font-size:clamp(23px,4vw,31px);letter-spacing:-.8px;line-height:1.13;margin:10px 0}
+p{margin:8px 0 15px}
+#caption{font-size:12px;letter-spacing:1.7px;font-weight:900;color:#734055;margin:21px 0 0;text-transform:uppercase}
+#listen,#next{background:#214fe6;color:white;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#listen:hover,#next:hover{background:#1435ac}
+.actions{margin:14px 0 21px}
+#hint{padding:9px 5px}
+.link{background:none;box-shadow:none;border:0;border-radius:6px;color:#213fa6;font-size:15px}
+#motion{font-size:13px;padding:9px}
+.choice{flex:1;padding:2px 6px 12px}
+.choice b,.he{font-family:Arial,sans-serif}
+.choice b{display:block;font-size:60px;line-height:1.35;margin-bottom:3px}
+.choice.right{background:#9eeac2}
+.choice.wrong{background:#ffd1ae}
+#feedback{margin-top:22px;min-height:54px}
+#answer{margin:0}
+#next[hidden]{display:none}
+footer{border-top:1px solid #e1d6c1;padding-top:12px;color:#695c63;font-size:12px;margin:17px 0}
+a{color:inherit}
+.paused svg *{animation-play-state:paused!important}
+@media(max-width:500px){
+ main{padding:0 15px 15px}header{height:56px}body{font-size:16px}
+ .scene{border-radius:17px}.row{gap:9px}
+ #feedback{align-items:flex-start;flex-direction:column}
+ #next{width:100%}.choice b{font-size:54px}
+}
+</style>
+<main>
+<header><strong>metalingo</strong><button class="link" id="motion" aria-pressed="false">Пауза анимации</button></header>
+<div class="scene"><!--studio--></div>
+<p id="caption">Хайфа · На крыше студии</p>
+<h1>Две записи с одной подписью</h1>
+<p>Эйтан подписал обе дорожки <b class="he" dir="rtl" lang="he">שם</b>. Помоги Тамар разобрать архив перед праздничным эфиром. Что слышно в записи?</p>
+<div class="row actions">
+<button id="listen"><span aria-hidden="true">▶</span> Слушать</button>
+<button class="link" id="hint">Показать подсказку</button>
+</div>
+<div class="row" id="options">
+<button class="choice" data-value="shem"><b dir="rtl" lang="he">שֵׁם</b>Имя</button>
+<button class="choice" data-value="sham"><b dir="rtl" lang="he">שָׁם</b>Там</button>
+</div>
+<div id="feedback" class="row"><p id="answer" role="status" aria-live="polite">Включи запись или открой подсказку.</p><button id="next" hidden>Дальше</button></div>
+<footer><span>«Слышишь, Израиль?»</span><a href="https://github.com/B2BAISaaSLLC/metalingo">Исходники · AGPLv3</a></footer>
+<audio id="sham" preload="auto" src="data:audio/wav;base64,{{sham}}"></audio>
+<audio id="shem" preload="auto" src="data:audio/wav;base64,{{shem}}"></audio>
+<!-- Noa by thewh1teagle, https://huggingface.co/thewh1teagle/piper-he-noa
+     CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Synthesized samples, normalized. -->
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const svg = $('.scene svg'), answer = $('#answer'), next = $('#next'), motion = $('#motion');
+const choices = [...document.querySelectorAll('.choice')];
+const hints = {sham:'Слышно «шам». Найди под буквой ש знак в форме маленькой буквы Т.',shem:'Слышно «шем». Найди две точки рядом под буквой ש.'};
+let first = Math.random() < .5 ? 'sham' : 'shem';
+let current = first, second = false, ready = false;
+function showHint() {
+  ready = true;
+  answer.textContent = hints[current];
+}
+function setMotion(paused) {
+  document.body.classList.toggle('paused',paused);
+  motion.setAttribute('aria-pressed',String(paused));
+  motion.textContent = paused ? 'Включить анимацию' : 'Пауза анимации';
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+if(reduce.matches) motion.hidden = true;
+motion.onclick = () => setMotion(!document.body.classList.contains('paused'));
+$('#hint').onclick = showHint;
+$('#listen').onclick = async () => {
+  const clip = $('#'+current);
+  clip.currentTime = 0;
+  clip.onended = () => svg.classList.remove('playing');
+  try {
+    await clip.play();
+    svg.classList.add('playing');
+    if(!ready) answer.textContent = 'Выбери значение слова из записи.';
+    ready = true;
+  } catch {
+    showHint();
+  }
+};
+for (const choice of choices) choice.onclick = () => {
+  if(!ready) {answer.textContent = 'Сначала послушай запись или воспользуйся подсказкой.';return;}
+  const ok = choice.dataset.value === current;
+  svg.classList.remove('good','retry');
+  svg.getBoundingClientRect();
+  svg.classList.add(ok?'good':'retry');
+  choice.classList.add(ok?'right':'wrong');
+  if(!ok) {
+    answer.textContent = 'Никуд просит ещё дубль. '+hints[current];
+    return;
+  }
+  answer.textContent = second ? 'Обе дорожки на месте. Никуд в эфире. Мяу!' :
+    current === 'shem' ? 'Да, «шем» значит «имя». Тамар нашла начало интервью!' : 'Да, «шам» значит «там». Никуд уже туда побежал!';
+  choices.forEach(button => button.disabled = true);
+  $('#hint').disabled = true;
+  next.textContent = second ? 'Ещё раз' : 'Дальше';
+  next.hidden = false;
+};
+next.onclick = () => {
+  const clip = $('#'+current);
+  clip.pause();
+  second = !second;
+  if(!second) first = Math.random()<.5?'shem':'sham';
+  current = second ? (first==='sham'?'shem':'sham') : first;
+  svg.classList.remove('good','retry','playing');
+  choices.forEach(button => {button.disabled = false;button.classList.remove('right','wrong')});
+  if(Math.random()<.5) $('#options').append($('#options button'));
+  ready = false;
+  $('#hint').disabled = false;
+  next.hidden = true;
+  answer.textContent = second ? 'Теперь послушай вторую дорожку.' : 'Включи запись или открой подсказку.';
+  $('#listen').focus();
+};
+</script>
+</html>
