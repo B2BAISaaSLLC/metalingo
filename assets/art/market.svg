@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 286" role="img" aria-label="Никуд держит апельсин на голове на рынке Махане-Иегуда">
+<defs>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#ffac79"/><stop offset="1" stop-color="#ffe4a0"/></linearGradient>
+ <g id="citrus" stroke-width="3.3">
+  <circle cy="1" r="25" fill="#ff9935"/><path fill="#f46a21" stroke="none" d="M-21 7Q0 22 22-4Q20 21 3 24Q-15 25-21 7"/>
+  <path fill="#56c081" d="M-2-22Q-3-39 21-33Q16-18-2-22Z"/>
+  <path d="M-2-21L-9-33"/><path d="M-16-5Q-14-12-9-12" stroke="#ffe8a6" stroke-width="5"/>
+  <path d="M13 6h.1M7 11h.1" stroke="#d3561e"/>
+ </g>
+ <g id="awning"><path d="M0-3V33a32 26 0 0 0 64 0V-3" fill="#fff3cd"/><path d="M64-3V33a32 26 0 0 0 64 0V-3" fill="#ff6552"/><path d="M7 33q4 13 19 15m45-15q4 13 19 15" stroke="#fff" opacity=".65"/></g>
+ <g id="crate">
+  <use href="#citrus" x="48" y="12"/><use href="#citrus" x="103" y="12"/>
+  <use href="#citrus" x="22" y="43"/><use href="#citrus" x="80" y="43"/><use href="#citrus" x="135" y="43"/>
+  <path fill="#dc784c" d="M-3 49H160L150 137H9Z"/><rect x="-7" y="45" width="172" height="23" rx="4" fill="#ffbb65"/>
+  <path d="M5 81H153M8 113H150M25 69V135M132 68V135" fill="none"/>
+  <path d="M7 57h1m140 0h1" stroke-width="6"/>
+ </g>
+</defs>
+<style>
+#balance{transform-origin:323px 207px;animation:sway 4.3s ease-in-out infinite}
+#fruitTop{transform-origin:323px 78px;animation:roll 4.3s ease-in-out infinite}
+#marketEyes{transform-origin:318px 180px;animation:peek 4.3s ease-in-out infinite}
+@keyframes sway{0%,55%,100%{transform:none}18%{transform:rotate(-7deg)}38%{transform:rotate(5deg)}}
+@keyframes roll{0%,55%,100%{transform:none}21%{transform:translate(24px,4px) rotate(48deg)}39%{transform:translate(-20px,3px) rotate(-35deg)}}
+@keyframes peek{0%,68%,75%,100%{transform:none}71%{transform:scaleY(.04)}}
+.good #marketSmile,.retry #marketOops{display:block}
+#marketSmile,#marketOops,.retry #marketMouth,.good #marketMouth{display:none}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+<path fill="url(#stone)" d="M0 0H640V286H0Z"/>
+<g fill="#c56852" opacity=".45">
+ <rect x="14" y="86" width="70" height="25" rx="8"/><rect x="100" y="117" width="92" height="25" rx="8"/>
+ <rect x="170" y="83" width="47" height="25" rx="8"/><rect x="507" y="78" width="111" height="25" rx="8"/>
+ <rect x="436" y="110" width="84" height="25" rx="8"/>
+</g>
+<g stroke="#211e3b" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0 45Q311 112 640 45" stroke-width="3"/>
+ <path d="M47 54l30 53 24-45 38 53 19-44 40 56 24-48 38 48 16-46M390 80l10 46 39-48 30 43 23-51 40 43 22-52 30 44 31-55" fill="#2262e7" stroke-width="3"/>
+ <path d="M101 62l38 53 19-44M222 79l38 48 16-46M439 78l30 43 23-51M554 61l30 44 31-55" fill="#fffcef" stroke-width="3"/>
+ <use href="#awning"/><use href="#awning" x="128"/><use href="#awning" x="256"/><use href="#awning" x="384"/><use href="#awning" x="512"/>
+ <path d="M0 269H640V286H0Z" fill="#dc784c"/>
+ <g id="balance">
+ <path d="M248 298Q257 215 322 214T398 298" fill="#211e3b"/>
+ <path fill="#295df6" d="M253 228L390 223L358 274Q286 260 253 228"/><path stroke="#fffbe4" d="M300 248l56 15m-38-19 41 11"/>
+ <path d="M239 182C214 69 424 62 406 183" stroke-width="18"/>
+ <path d="M239 182C214 69 424 62 406 183" stroke="#316dff" stroke-width="9"/>
+ <path d="M250 189L246 118Q245 104 258 115L298 144Q320 136 347 144L387 106Q397 98 396 115L395 187" fill="#211e3b"/>
+ <path fill="#ff998c" stroke="none" d="M255 123l3 36 27-9ZM388 118l-1 35-27-6Z"/>
+ <path d="M239 193C237 123 398 109 406 186Q416 243 326 244Q230 249 239 193" fill="#211e3b"/>
+ <g fill="#1d5deb"><rect x="228" y="164" width="27" height="62" rx="13" transform="rotate(-7 242 195)"/><rect x="391" y="163" width="27" height="62" rx="13" transform="rotate(6 406 194)"/></g>
+ <path stroke="#8feaff" d="M234 180l2 19M411 179l-2 19"/>
+ <g stroke="none" fill="#fff9d9" id="marketEyes">
+  <ellipse cx="294" cy="181" rx="28" ry="31"/><path d="M330 181l53-8Q382 207 359 207Q333 207 330 181Z"/>
+  <g fill="#191632"><circle cx="300" cy="165" r="6"/><circle cx="352" cy="183" r="5"/></g>
+ </g>
+ <path d="M292 221l-22-3m23 9-16 4m81-14 20-6m-20 13 16 1" stroke="#fffde1" stroke-width="3"/>
+ <path id="marketMouth" d="M314 220l21-2" stroke="#fffbe4"/>
+ <path id="marketSmile" d="M312 216l25-2q-9 30-25 2" stroke="#fffbe4" fill="#fb8276" stroke-width="3"/>
+ <ellipse id="marketOops" cx="324" cy="220" rx="6" ry="8" stroke="#fffbe4" stroke-width="3"/>
+ <g id="fruitTop"><use href="#citrus" x="323" y="72"/></g>
+ </g>
+ <use href="#crate" transform="translate(-28 162) rotate(5)"/><use href="#crate" transform="translate(106 218) rotate(-4)"/>
+ <use href="#crate" transform="translate(513 176) rotate(-4)"/><use href="#crate" transform="translate(384 216) rotate(5)"/>
+ <path d="M173 272H467V300H173Z" fill="#ffbc64"/>
+ <path d="M252 277q0-26 21-24t20 24Zm96 0q1-26 22-24t19 24Z" fill="#211e3b"/>
+ <path d="M264 276v-7m12 7v-7m85 7v-7m12 7v-7" stroke="#656490"/>
+</g>
+</svg>
