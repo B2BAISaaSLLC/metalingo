@@ -926,3 +926,6 @@ label select {
 .option .dial{width:min(92%,122px)}
 .option .fruit{width:min(98%,220px)}
 .prompt:has(svg.dial){margin:22px 0}
+
+.sentence { font-size: calc(clamp(26px, 6vw, 42px) * var(--scale)); line-height: 1.8; }
+.gap { display: inline-block; min-width: 1.7em; color: var(--blue); border-bottom: 3px solid currentColor; }

@@ -79,6 +79,8 @@ function valid(raw) {
         "reverse",
         "dictate",
         "plain",
+        "agree",
+        "contrast",
       ].includes(a.session.mode) ||
         !uint(a.session.count) ||
         !uint(a.session.score) ||
@@ -156,14 +158,14 @@ function stopAudio() {
     .querySelectorAll(".playing")
     .forEach((el) => el.classList.remove("playing"));
 }
-function say(id, low = null) {
+function say(id, low = null, sequence = [id]) {
   if (!profile.sound) {
     notify("Звук выключен в профиле.");
     return;
   }
   stopAudio();
   const token = playToken,
-    queue = [...book.items[id].clips];
+    queue = sequence.flatMap(i=>book.items[i].clips);
   const male =
     low ??
     (profile.voice === "low" ||
@@ -198,7 +200,7 @@ function say(id, low = null) {
     usesWords &&
     !["shem", "sham", "drinkm", "drinkf", "wantm", "wantf"].includes(item.id)
   ) {
-    const speech = new SpeechSynthesisUtterance(item.he);
+    const speech = new SpeechSynthesisUtterance(sequence.map(i=>book.items[i].he).join(" "));
     speech.voice = local;
     speech.lang = local.lang;
     speech.rate = profile.slow ? 0.72 : 0.92;

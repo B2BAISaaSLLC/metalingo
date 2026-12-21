@@ -62,6 +62,15 @@ with sync_playwright() as pw:
     click('filter:Слова')
     page.fill('#query','שלום')
     assert page.locator('.entry:visible').count()==1
+    page.fill('#query','восемь')
+    page.locator('.entry:visible').first.click()
+    assert page.locator('svg.fruit circle').count()==8
+    click('book')
+    click('filter:Фразы')
+    page.fill('#query','6:30')
+    page.locator('.entry:visible').first.click()
+    assert page.locator('svg.dial').count()==1
+    click('book')
     click("person")
     page.locator('#voice').select_option('low')
     page.locator('[data-setting="large"]').check()
@@ -89,10 +98,20 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width":320,"height":780})
     page.locator('#file').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     page.wait_for_selector(".hero")
-    for mode in ['dictate','plain','write']:
+    for mode in ['dictate','plain','write','contrast','agree']:
         click('practice')
         click('train:'+mode)
         fit()
+        if mode in ('contrast','agree'):
+            assert page.locator('.option').count()==2
+            click('hint')
+            answer=page.locator('#feedback b').inner_text()
+            page.locator('.option').filter(has_text=answer).first.click()
+            page.wait_for_selector('.yes')
+            if mode=='agree':
+                assert page.locator('.gap b').inner_text()==answer
+                page.locator('.yes .voice').click()
+            fit()
         if mode=='dictate':
             click('listen')
             page.locator('.key').first.click()

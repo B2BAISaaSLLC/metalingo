@@ -37,6 +37,8 @@ function start(mode = "auto", focus = null, resume = false) {
     if (!engine(profile, s).task) {
       notify(
         {
+          contrast: "Сначала изучи пару похожих букв.",
+          agree: "Сначала изучи глаголы и местоимения.",
           due: "На сегодня всё повторено.",
           errors: "Список ошибок пуст.",
           write: "Сначала изучи первые слова.",
@@ -91,6 +93,8 @@ function turn() {
     m = task.mode;
   const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
   const title = {
+    contrast: "Выбери верный вариант",
+    agree: "Какая форма подходит?",
     dictate: "Напиши без огласовок",
     plain: "Прочитай без огласовок",
     read: "Что это значит?",
@@ -111,6 +115,7 @@ function turn() {
     body = intro(i) + button("Дальше " + icon("arrow"), "learn");
   else {
     const prompt =
+      m === "agree" ? `<div class="sentence" dir="rtl">${he(book.items[task.context.subject].he)} <span class="gap">…</span> ${he(book.items[task.context.object].he)}</div>` :
       m === "plain"
         ? displayWord(e.plain)
         : ["listen", "dictate"].includes(m)
@@ -215,6 +220,7 @@ function grade(choice) {
       if (el.dataset.do === "answer:" + id) el.classList.add("right");
       else if (el.dataset.do === "answer:" + choice) el.classList.add("wrong");
     });
+  if(mode==="agree") $(".gap").innerHTML=he(e.he);
   const resultText = passed ? "Верно! +" + points + " XP" : "Разберём вместе";
   const compare =
     mode === "dictate"
@@ -223,7 +229,7 @@ function grade(choice) {
         ? `<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`
         : "";
   $("#feedback").innerHTML =
-    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${passed?"":`<p>${e.note.split(". ")[0]}</p>`}</div>${detail(e)}${button("Дальше " + icon("arrow"), "next")}`;
+    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${task.context?`<p>${task.context.clue}</p>`:passed?"":`<p>${e.note.split(". ")[0]}</p>`}</div>${detail(e)}${button("Дальше " + icon("arrow"), "next")}`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }
 function finish() {
@@ -241,7 +247,9 @@ root.addEventListener("click", (ev) => {
   const el = ev.target.closest("button");
   if (!el || el.disabled) return;
   if (el.dataset.say !== undefined) {
-    say(+el.dataset.say);
+    if(graded && task?.mode==="agree" && +el.dataset.say===task.id){
+      say(task.id,null,[task.context.subject,task.id,task.context.object]);
+    } else say(+el.dataset.say);
     return;
   }
   const [key, arg] = el.dataset.do.split(":"),
@@ -286,7 +294,7 @@ root.addEventListener("click", (ev) => {
       hinted = true;
       const e = book.items[task.id];
       $("#feedback").innerHTML =
-        `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}.</p>`;
+        `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}.</p>${task.context?`<p>${task.context.clue}</p>`:""}`;
       break;
     }
     case "key":
