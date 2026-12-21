@@ -230,3 +230,105 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         passed,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn request() -> Request {
+        Request {
+            progress: Progress::default(),
+            day: 21000,
+            seed: 1,
+            mode: "auto".into(),
+            focus: None,
+            sound: true,
+            answer: None,
+        }
+    }
+    #[test]
+    fn simulated_learners() {
+        let b = Catalog::load();
+        for profile in 0..4 {
+            let mut req = request();
+            req.sound = profile != 1;
+            let mut retries = 0;
+            for step in 1..=860 {
+                req.seed = mix(step + profile * 1000);
+                let outcome = evaluate(&b, req).unwrap();
+                let t = outcome.task.unwrap();
+                let p = outcome.progress;
+                if !t.offers.is_empty() {
+                    assert!((2..=4).contains(&t.offers.len()), "{t:?}");
+                    assert!(t.offers.iter().all(|n| p.seen.contains(n)));
+                    assert!(t.offers.contains(&t.id));
+                }
+                if t.mode != "show" {
+                    assert!(p.seen.contains(&t.id));
+                }
+                if profile == 1 {
+                    assert_ne!(t.mode, "listen");
+                }
+                let missed = profile == 2 && step % 6 == 0 && !t.offers.is_empty();
+                if t.reason == "Закрепляем" {
+                    retries += 1;
+                }
+                let click = if missed {
+                    t.offers.iter().copied().find(|i| *i != t.id)
+                } else {
+                    Some(t.id)
+                };
+                let a = Answer {
+                    id: t.id,
+                    mode: t.mode,
+                    choice: click,
+                    text: Some(b.items[t.id].he.clone()),
+                    hint: profile == 3 && step % 9 == 0,
+                };
+                req = Request {
+                    progress: p,
+                    answer: Some(a),
+                    sound: profile != 1,
+                    ..request()
+                };
+            }
+            assert_eq!(req.progress.seen.len(), b.items.len());
+            if profile == 2 {
+                assert!(retries > 0)
+            }
+        }
+    }
+    #[test]
+    fn new_day_and_mistakes() {
+        let mut p = Progress::default();
+        p.record(0, "show", 110, true, false, None);
+        p.record(1, "show", 110, true, false, None);
+        p.record(0, "read", 110, false, false, Some(1));
+        p.record(1, "read", 110, true, false, None);
+        let b = Catalog::load();
+        let out = evaluate(
+            &b,
+            Request {
+                progress: p.clone(),
+                day: 110,
+                ..request()
+            },
+        )
+        .unwrap();
+        assert_eq!(out.task.unwrap().id, 0);
+        let orig = p.get(0, "read").weights;
+        p.record(0, "read", 110, true, false, None);
+        assert_eq!(orig, p.get(0, "read").weights);
+        assert!(!p.get(0, "read").retry);
+        let out = evaluate(
+            &b,
+            Request {
+                progress: p,
+                day: 150,
+                ..request()
+            },
+        )
+        .unwrap();
+        assert!(out.due >= 2);
+        assert_eq!(out.task.unwrap().reason, "Пора повторить");
+    }
+}
