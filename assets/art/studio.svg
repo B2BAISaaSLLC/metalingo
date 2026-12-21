@@ -80,4 +80,33 @@
  <path fill="#ffbe30" d="M268 452L299 364L368 387L356 456Z"/><path fill="#ffe178" d="M291 377L299 356L375 382L367 405Z"/>
  <path fill="none" d="M134 391l-8 54"/>
 </g>
+<!-- Eitan leans towards the studio monitor -->
+<style>
+#eitan-head{transform-origin:785px 304px;animation:nod 4.8s ease-in-out infinite}
+@keyframes nod{0%,30%,50%,70%,100%{transform:rotate(0)}38%,58%{transform:rotate(-5deg) translateY(3px)}85%{transform:rotate(3deg)}}
+#eitan .eyes{animation-delay:-3.3s}
+</style>
+<g id="eitan" class="line">
+ <path fill="#146c91" d="M653 451Q665 308 759 304L855 296Q950 323 974 455Z"/>
+ <path fill="#36bfd0" stroke="none" d="M855 301Q947 331 966 439Q930 364 860 347Z"/>
+ <path fill="#e1fff5" d="M739 321L772 453H841L845 313Z"/>
+ <path fill="#99503d" d="M753 254L750 326Q791 377 849 317L828 236Z"/>
+ <path fill="#713541" stroke="none" d="M757 285L755 323L838 300L829 271Z"/>
+ <path fill="#39b8bc" d="M749 292L696 339L728 346L715 369L776 446ZM843 284L886 343L852 345L865 373L799 451Z"/>
+ <path fill="none" d="M892 380q-1 35 19 70"/>
+ <g id="eitan-head">
+  <path fill="#b46044" d="M702 148Q666 205 681 265Q693 316 763 310Q807 304 832 255C870 266 880 205 850 208Q848 130 797 120Z"/>
+  <path fill="#77363d" stroke="none" d="M794 164Q828 226 793 279L834 247L844 180Z"/>
+  <path fill="#32203a" d="M689 169Q656 159 671 129Q646 95 690 89Q683 55 720 62Q739 27 768 57Q810 26 823 66Q870 53 867 98Q907 114 880 147Q905 178 853 219Q831 207 832 236L815 240L816 178Q790 177 790 148Q767 171 746 152Q729 180 707 159Z"/>
+  <path fill="none" stroke="#764056" stroke-width="9" d="M686 117q1-25 23-19-4-25 22-18 10-19 27-9M810 90q14-17 32-1"/>
+  <path fill="#32203a" d="M679 248Q691 266 714 254Q755 239 771 260Q806 255 816 218L824 231Q815 311 752 319Q695 319 679 281Z"/>
+  <path fill="#fff5ce" class="fine" d="M712 274Q742 283 765 268Q751 304 721 288Z"/>
+  <path fill="none" class="fine" d="M855 224Q848 219 845 234M722 218L708 237L723 243"/>
+  <path fill="none" d="M679 187q14-12 25-6M744 179q15-9 31 2"/>
+  <g class="eyes" fill="#221d40" stroke="none"><ellipse cx="691" cy="214" rx="7" ry="12"/><ellipse cx="753" cy="211" rx="8" ry="13"/></g>
+  <g fill="#fff4cc" fill-opacity=".09" stroke-width="5"><circle cx="693" cy="214" r="28"/><circle cx="763" cy="212" r="31"/><path fill="none" d="M721 211Q726 207 732 210M794 210L846 205"/></g>
+  <path fill="none" stroke="#ffd19e" class="fine" d="M673 211q2-9 9-12M742 204q4-9 13-12"/>
+  <circle cx="847" cy="249" r="5" fill="#ffc352" stroke="none"/>
+ </g>
+</g>
 </svg>
