@@ -223,5 +223,5 @@ function settings() {
  <h2>Установка</h2>
  <p>${location.protocol === "file:" ? "Это переносимая копия. Для установки открой сайт Metalingo по HTTPS." : "На Android выбери «Установить приложение» в меню Chrome. На iPhone открой «Поделиться» в Safari и нажми «На экран Домой»."}</p>
  <p id="offline">${navigator.serviceWorker?.controller ? "Можно заниматься без сети." : "Все звуки встроены в страницу."}</p>
- <a href="${source}">Исходный код · GNU AGPLv3</a> · <a href="${source}/blob/main/NOTICE.md">Лицензии</a></main>`;
+ <a href="${source}">Исходный код · GNU AGPLv3</a> · <a href="${source}/blob/main/NOTICE.md">Материалы</a><details><summary>Лицензии и авторство</summary><pre id="credits"></pre></details></main>`;
 }

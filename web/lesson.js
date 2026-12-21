@@ -21,7 +21,10 @@ function go(name) {
   refresh();
   root.innerHTML =
     header() + { home, book: library, practice, person: settings }[tab]();
-  if (tab === "person") fillVoiceSelectors();
+  if (tab === "person") {
+    fillVoiceSelectors();
+    $("#credits").textContent = credits;
+  }
   window.scrollTo(0, 0);
 }
 function start(mode = "auto", focus = null, resume = false) {
@@ -74,7 +77,7 @@ function turn() {
   const i = task.id,
     e = book.items[i],
     m = task.mode;
-  const top = `<div class="lessonTop">${button(icon("close"), "home", "plain")}${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
+  const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
   const title = {
     dictate: "Напиши без огласовок",
     plain: "Прочитай без огласовок",
@@ -212,7 +215,7 @@ function finish() {
   profile.session = null;
   task = null;
   persist();
-  const unlockedStory = scenes.findLast(available);
+  const unlockedStory = [...scenes].reverse().find(available);
   root.innerHTML = `<main class="lesson"><div class="scene good">${$("#studio").innerHTML}</div>
  <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>Верных ответов — ${s.score} из ${s.count}. Получено ${s.points} XP.</p>
  ${unlockedStory && profile.sound ? button(icon("wave") + " " + unlockedStory.title, "story:" + scenes.indexOf(unlockedStory), "soft") : ""}${button("К маршруту", "home")} ${button("Ещё одно занятие", "start", "plain")}</main>`;
@@ -319,7 +322,7 @@ root.addEventListener("input", (ev) => {
   let count = 0;
   for (const el of document.querySelectorAll(".entry")) {
     const e = book.items[el.dataset.index];
-    el.hidden = !clean([e.he, e.ru, e.tr].join(" ")).includes(
+    el.hidden = !clean([e.he, e.plain, e.ru, e.tr].join(" ")).includes(
       clean(ev.target.value),
     );
     if (!el.hidden) count++;

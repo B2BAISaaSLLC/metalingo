@@ -885,3 +885,8 @@ summary {
 label select {
   max-width: 60%;
 }
+#credits {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 14px/1.55 Nunito, sans-serif;
+}
