@@ -77,6 +77,10 @@ with sync_playwright() as pw:
         for tab in ["home","book","practice","person"]:
             click(tab);fit()
     # Fixture of a learner who knows the entire source vocabulary.
+    assert data['format']=='metalingo-id' and 'mem' in data['progress']['seen']
+    data['format']='metalingo-1'
+    data['history']=[]
+    data['progress']['last']=None
     data['progress'].update({'step':500,'seen':list(range(111)),'skills':{}})
     for i in range(111):
         for mode in ('read','reverse'):

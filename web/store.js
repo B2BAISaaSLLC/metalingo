@@ -52,7 +52,8 @@ function engine(a, session = a.session, answer = null) {
   if (!result) throw Error("Данные прогресса не прошли проверку");
   return JSON.parse(result);
 }
-function valid(a) {
+function valid(raw) {
+  const a = translateProfile(raw, book, legacyCatalog, false);
   const uint = (x) => Number.isSafeInteger(x) && x >= 0 && x < 1e9;
   if (
     !a ||
@@ -86,7 +87,7 @@ function valid(a) {
     throw Error("Формат файла не поддерживается");
   const state = engine(a);
   if (a.session?.focus != null && a.session.focus > state.unlocked)
-    throw Error();
+    a.session.focus = null;
   return a;
 }
 async function load() {
@@ -111,12 +112,12 @@ function persist() {
   const tx = db.transaction("local", "readwrite");
   tx.onabort = () =>
     notify("Не удалось сохранить занятие. Скачай резервную копию.");
-  tx.objectStore("local").put(profile, "profile");
+  tx.objectStore("local").put(savedProfile(), "profile");
 }
 function backup() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(profile)], { type: "application/json" }),
+    new Blob([JSON.stringify(savedProfile())], { type: "application/json" }),
   );
   a.download = "metalingo-" + new Date().toISOString().slice(0, 10) + ".json";
   a.click();
