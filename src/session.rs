@@ -1,0 +1,232 @@
+use crate::{
+    catalog::Catalog,
+    memory::{MODES, Progress},
+};
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize, Debug)]
+pub struct Request {
+    pub progress: Progress,
+    pub day: u32,
+    pub seed: u32,
+    pub mode: String,
+    pub focus: Option<usize>,
+    pub sound: bool,
+    pub answer: Option<Answer>,
+}
+#[derive(Deserialize, Debug)]
+pub struct Answer {
+    pub id: usize,
+    pub mode: String,
+    pub choice: Option<usize>,
+    pub text: Option<String>,
+    pub hint: bool,
+}
+#[derive(Serialize, Debug)]
+pub struct Task {
+    pub id: usize,
+    pub mode: String,
+    pub reason: &'static str,
+    pub offers: Vec<usize>,
+}
+#[derive(Serialize, Debug)]
+pub struct ResultState {
+    pub progress: Progress,
+    pub levels: Vec<usize>,
+    pub unlocked: usize,
+    pub due: usize,
+    pub mistakes: usize,
+    pub task: Option<Task>,
+    pub passed: Option<bool>,
+}
+fn mix(mut x: u32) -> u32 {
+    x = (x ^ (x >> 16)).wrapping_mul(0x7feb352d);
+    x = (x ^ (x >> 15)).wrapping_mul(0x846ca68b);
+    x ^ (x >> 16)
+}
+
+pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
+    let p = &mut r.progress;
+    if p.step > 10_000_000
+        || p.seen.iter().any(|&i| i >= b.items.len())
+        || r.day > 1_000_000
+        || p.skills.len() > b.items.len() * 4
+    {
+        return None;
+    }
+    for (key, m) in &p.skills {
+        let (n, mode) = key.split_once(':')?;
+        if !MODES.contains(&mode)
+            || !p.seen.contains(&n.parse::<usize>().ok()?)
+            || m.errors > p.step
+            || m.correct > p.step
+            || m.step > p.step
+            || m.last > 1_000_000
+            || m.weights
+                .is_some_and(|w| w.iter().any(|v| !v.is_finite() || *v < 0.0 || *v > 1e8))
+        {
+            return None;
+        }
+    }
+    let mut passed = None;
+    if let Some(a) = r.answer {
+        let item = b.items.get(a.id)?;
+        let pass = match a.mode.as_str() {
+            "show" => true,
+            "write" => a.text.as_deref() == Some(item.he.as_str()),
+            "read" | "reverse" | "listen" => a.choice == Some(a.id),
+            _ => return None,
+        };
+        if a.mode != "show" && !p.seen.contains(&a.id) {
+            return None;
+        }
+        p.record(a.id, &a.mode, r.day, pass, a.hint, a.choice);
+        passed = Some(pass)
+    }
+    let levels: Vec<_> = (0..b.items.len()).map(|n| p.level(n)).collect();
+    let unlocked = b
+        .chapters
+        .iter()
+        .position(|c| levels[c.start..c.end].iter().any(|v| *v < 2))
+        .unwrap_or(b.chapters.len() - 1);
+    let chapter = r.focus.unwrap_or(unlocked).min(unlocked);
+    let ch = &b.chapters[chapter];
+    let due = p.skills.values().filter(|m| m.due <= r.day).count();
+    let mistakes = p.skills.values().filter(|m| m.retry).count();
+    let mut candidates = Vec::new();
+    let mut offer = |id: usize, mode: &str, priority: i32, reason: &'static str| {
+        let random = mix(r.seed ^ ((id as u32 + 1) * 117 + mode.len() as u32 * 7));
+        let score =
+            priority * 1000 + (random % 1000) as i32 - if p.last == Some(id) { 2500 } else { 0 };
+        candidates.push((
+            score,
+            Task {
+                id,
+                mode: mode.into(),
+                reason,
+                offers: vec![],
+            },
+        ));
+    };
+    let learning = r.mode == "auto";
+    let shown = (ch.start..ch.end).filter(|n| p.seen.contains(n)).count();
+    let unseen = (ch.start..ch.end).find(|n| !p.seen.contains(n));
+    let pending = (ch.start..ch.end)
+        .filter(|&n| p.seen.contains(&n) && levels[n] < 2)
+        .count();
+    if learning
+        && let Some(n) = unseen
+        && (shown < 2 || pending < 2)
+    {
+        offer(n, "show", if shown < 2 { 100 } else { 51 }, "Знакомство");
+    }
+    for &n in &p.seen {
+        let item = &b.items[n];
+        let group = &b.chapters[item.chapter];
+        if item.chapter > unlocked || (r.focus.is_some() && chapter != item.chapter) {
+            continue;
+        }
+        let local = item.chapter == chapter;
+        for mode in MODES {
+            let m = p.get(n, mode);
+            if mode == "listen" && !r.sound {
+                continue;
+            }
+            if mode == "write"
+                && !item.he.contains(' ')
+                && item.he.chars().filter(|c| ('א'..='ת').contains(c)).count() < 2
+            {
+                continue;
+            }
+            let overdue = m.step != 0 && m.due <= r.day;
+            let (priority, reason) = if learning {
+                if m.retry && p.step.saturating_sub(m.step) >= 1 {
+                    (71, "Закрепляем")
+                } else if overdue {
+                    (62, "Пора повторить")
+                } else if !local {
+                    continue;
+                } else if levels[n] < 2 && m.correct == 0 {
+                    let order = match mode {
+                        "read" => 48,
+                        "reverse" => 46,
+                        "listen" => {
+                            if group.kind == "Буквы" {
+                                45
+                            } else {
+                                47
+                            }
+                        }
+                        _ => 44,
+                    };
+                    (if m.retry { 43 } else { order }, "Практика")
+                } else if levels[n] >= 2 && pending == 0 && unseen.is_none() {
+                    (20 - (m.correct as i32).min(10), "Повторение")
+                } else {
+                    continue;
+                }
+            } else {
+                if (r.mode == "errors" && !m.retry)
+                    || (r.mode == "due" && !overdue)
+                    || (MODES.contains(&r.mode.as_str()) && mode != r.mode)
+                {
+                    continue;
+                }
+                (
+                    if m.retry {
+                        65
+                    } else if overdue {
+                        55
+                    } else {
+                        40 - (m.correct as i32).min(10)
+                    },
+                    "Тренировка",
+                )
+            };
+            if mode != "write"
+                && (group.start..group.end)
+                    .filter(|i| p.seen.contains(i))
+                    .take(2)
+                    .count()
+                    < 2
+            {
+                continue;
+            }
+            offer(n, mode, priority, reason);
+        }
+    }
+    let task = candidates
+        .into_iter()
+        .max_by_key(|x| x.0)
+        .map(|(_, mut t)| {
+            if t.mode != "show" && t.mode != "write" {
+                let x = &b.items[t.id];
+                let g = &b.chapters[x.chapter];
+                let wrong = p.get(t.id, &t.mode).confused;
+                let mut pool: Vec<_> = (g.start..g.end)
+                    .filter(|i| {
+                        let y = &b.items[*i];
+                        p.seen.contains(i)
+                            && y.he != x.he
+                            && y.ru != x.ru
+                            && (t.mode != "listen" || x.tr != y.tr)
+                    })
+                    .collect();
+                pool.sort_by_key(|i| (Some(*i) != wrong, mix(*i as u32 ^ r.seed)));
+                pool.truncate(3);
+                pool.push(t.id);
+                pool.sort_by_key(|i| mix(*i as u32 ^ r.seed ^ 0x98765432));
+                t.offers = pool;
+            }
+            t
+        });
+    Some(ResultState {
+        progress: r.progress,
+        levels,
+        unlocked,
+        due,
+        mistakes,
+        task,
+        passed,
+    })
+}
