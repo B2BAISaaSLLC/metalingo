@@ -109,4 +109,56 @@
   <circle cx="847" cy="249" r="5" fill="#ffc352" stroke="none"/>
  </g>
 </g>
+<!-- Nikud and his monitor headphones -->
+<style>
+#cat-head{transform-origin:514px 363px;animation:listen 7s ease-in-out infinite}
+@keyframes listen{0%,24%,61%,100%{transform:rotate(0)}30%,56%{transform:rotate(5deg) translateY(-4px)}77%,90%{transform:rotate(-5deg)}}
+#pupils{animation:glance 7s infinite}
+@keyframes glance{0%,23%,60%,100%{transform:none}25%,57%{transform:translateX(12px)}73%,91%{transform:translateX(-11px)}}
+#ear{transform-origin:605px 239px;animation:twitch 3.5s ease-in infinite}
+@keyframes twitch{0%,60%,69%,77%,100%{transform:none}64%,73%{transform:rotate(12deg)}}
+#grin,#stars,#puzzled{display:none}
+.good #grin,.good #stars,.retry #puzzled{display:inline}
+.good #deadpan,.retry #deadpan{display:none}
+.good #nikud{animation:hop .85s both;transform-origin:517px 427px}
+@keyframes hop{0%,100%{transform:none}14%{transform:translateY(7px) scale(1.03,.96)}39%{transform:translateY(-46px) rotate(5deg)}55%{transform:translateY(-42px) rotate(7deg)}75%{transform:translateY(4px) scale(1.04,.95)}89%{transform:translateY(-6px)}}
+.good #stars{animation:sparks 1.1s both;transform-origin:515px 273px}
+@keyframes sparks{0%,15%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-35px)}}
+.retry #cat-head{animation:tilt .7s ease-out both}
+@keyframes tilt{0%{transform:none}30%{transform:rotate(-16deg)}55%{transform:rotate(-8deg)}100%{transform:rotate(-11deg)}}
+.retry #pupils{animation:none;transform:translate(-5px,9px)}
+.playing #ear{animation:twitch .68s linear infinite}
+</style>
+<g id="nikud" class="line">
+ <path fill="#221d40" d="M398 451Q404 333 508 336Q612 334 633 449Z"/>
+ <path fill="#1644c9" d="M448 377Q381 343 391 390L427 394L398 418Q437 425 457 391"/>
+ <path fill="#2060fa" d="M413 351L605 349L556 430Q461 414 413 351Z"/>
+ <path fill="none" stroke="#fff9dc" d="M482 386L568 407M502 377L576 394"/>
+ <g id="cat-head">
+  <path fill="none" stroke-width="24" d="M392 286C355 90 675 89 639 286"/>
+  <path fill="none" stroke="#316dff" stroke-width="12" d="M392 280C355 90 675 89 639 280"/>
+  <path fill="#211e3b" d="M406 276L403 184Q404 161 426 176L493 227"/>
+  <path fill="#fb867e" stroke="none" d="M420 190l6 46 37-12Z"/>
+  <g id="ear"><path fill="#211e3b" d="M547 222L606 172Q623 157 625 182L621 273"/><path fill="#fb867e" stroke="none" d="M609 187L578 220L606 233Z"/></g>
+  <path fill="#211e3b" d="M397 292C390 179 616 151 635 281Q654 387 519 384Q387 388 397 292Z"/>
+  <path fill="#383557" stroke="none" d="M424 247Q457 186 552 206Q475 201 424 247"/>
+  <g fill="#1650dc">
+   <rect x="375" y="249" width="48" height="100" rx="22" transform="rotate(-6 399 298)"/>
+   <rect x="609" y="243" width="48" height="100" rx="22" transform="rotate(5 631 293)"/>
+   <path fill="none" stroke="#61ddff" d="M386 284l3 27M646 279l-3 27"/>
+  </g>
+  <g class="eyes" stroke="none" fill="#fffae0">
+   <ellipse cx="474" cy="279" rx="42" ry="48"/>
+   <path d="M524 275L599 265C603 330 527 332 524 275Z"/>
+   <g id="pupils" fill="#171629"><circle cx="481" cy="285" r="8"/><circle cx="563" cy="284" r="8"/></g>
+  </g>
+  <g stroke="#fff6d8" stroke-width="4" fill="none">
+   <path d="M465 341l-30-4m33 13-27 5m133-20 27-9m-25 17 26 1"/>
+   <path id="deadpan" d="M502 337L537 335"/>
+   <path id="grin" fill="#ff7980" d="M501 333L541 330Q528 375 501 333Z"/>
+   <ellipse id="puzzled" cx="523" cy="340" rx="8" ry="10"/>
+  </g>
+ </g>
+</g>
+<g id="stars"><use href="#shine" x="371" y="240"/><use href="#shine" x="617" y="144"/><use href="#shine" x="674" y="300"/><use href="#shine" x="474" y="106"/></g>
 </svg>
