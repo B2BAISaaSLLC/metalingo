@@ -29,6 +29,8 @@ pub struct Catalog {
     pub items: Vec<Entry>,
     #[serde(skip)]
     pub ambiguous: BTreeSet<String>,
+    #[serde(skip)]
+    pub pairs: Vec<Vec<crate::pairs::Pair>>,
 }
 
 impl Catalog {
@@ -76,6 +78,7 @@ impl Catalog {
                 book.ambiguous.insert(entry.plain.clone());
             }
         }
+        book.pairs = crate::pairs::index(&book);
         book
     }
     fn cafe(&mut self) {

@@ -22,7 +22,9 @@ pub struct Progress {
     pub last: Option<usize>,
 }
 
-pub const MODES: [&str; 6] = ["read", "reverse", "listen", "write", "dictate", "plain"];
+pub const MODES: [&str; 8] = [
+    "read", "reverse", "listen", "write", "dictate", "plain", "contrast", "agree",
+];
 
 impl Progress {
     pub fn get(&self, n: usize, m: &str) -> Memory {

@@ -28,6 +28,7 @@ pub struct Task {
     pub mode: String,
     pub reason: &'static str,
     pub offers: Vec<usize>,
+    pub context: Option<crate::pairs::Context>,
 }
 #[derive(Serialize, Debug)]
 pub struct ResultState {
@@ -79,7 +80,9 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                 .text
                 .as_deref()
                 .is_some_and(|word| word.trim() == item.plain),
-            "plain" | "read" | "reverse" | "listen" => a.choice == Some(a.id),
+            "contrast" | "agree" | "plain" | "read" | "reverse" | "listen" => {
+                a.choice == Some(a.id)
+            }
             _ => return None,
         };
         if a.mode != "show" && !p.seen.contains(&a.id) {
@@ -146,6 +149,14 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
             if !learning && MODES.contains(&r.mode.as_str()) && mode != r.mode {
                 continue;
             }
+            let paired = matches!(mode, "contrast" | "agree");
+            if paired
+                && !b.pairs[n].iter().any(|pair| {
+                    pair.subjects.is_empty() == (mode == "contrast") && pair.available(p)
+                })
+            {
+                continue;
+            }
             let m = p.get(n, mode);
             if matches!(mode, "dictate" | "plain") {
                 if group.kind != "Слова" || levels[n] < 2 {
@@ -178,6 +189,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                         "write" if group.kind == "Диалоги" || (levels[n] == 1 && n % 3 == 0) => {
                             49
                         }
+                        "contrast" | "agree" if levels[n] == 1 => 49,
                         "read" => 48,
                         "reverse" => 46,
                         "listen" => {
@@ -210,7 +222,10 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     "Тренировка",
                 )
             };
-            if !matches!(mode, "write" | "dictate") && shown_per_chapter[item.chapter] < 2 {
+            if !paired
+                && !matches!(mode, "write" | "dictate")
+                && shown_per_chapter[item.chapter] < 2
+            {
                 continue;
             }
             offer(n, mode, priority, reason);
@@ -222,8 +237,21 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
             mode,
             reason,
             offers: Vec::new(),
+            context: None,
         };
-        if !matches!(t.mode.as_str(), "show" | "write" | "dictate") {
+        if matches!(t.mode.as_str(), "contrast" | "agree") {
+            let m = p.get(id, &t.mode);
+            let pair = b.pairs[id]
+                .iter()
+                .filter(|q| q.subjects.is_empty() == (t.mode == "contrast") && q.available(p))
+                .min_by_key(|q| (Some(q.other) != m.confused, mix(q.other as u32 ^ r.seed)))
+                .expect("vetted pair");
+            t.context = Some(pair.context(p, mix(r.seed)));
+            t.offers = vec![id, pair.other];
+            if mix(r.seed.rotate_left(6)) % 2 == 1 {
+                t.offers.reverse()
+            }
+        } else if !matches!(t.mode.as_str(), "show" | "write" | "dictate") {
             let x = &b.items[t.id];
             let g = &b.chapters[x.chapter];
             let wrong = p.get(t.id, &t.mode).confused;
@@ -270,6 +298,26 @@ mod tests {
         }
     }
     #[test]
+    fn pairs_require_both_forms_and_known_context() {
+        let b = Catalog::load();
+        let id = |k: &str| b.items.iter().position(|e| e.id == k).unwrap();
+        let pair = &b.pairs[id("eatf")][0];
+        let mut p = Progress::default();
+        for key in ["eatf", "eatm", "hi"] {
+            p.seen.insert(id(key));
+            assert!(!pair.available(&p));
+        }
+        p.seen.insert(id("bread"));
+        assert!(pair.available(&p));
+        let ctx = pair.context(&p, 17);
+        assert_eq!(ctx.subject, Some(id("hi")));
+        assert_eq!(ctx.object, Some(id("bread")));
+        let mut r = request();
+        r.mode = "contrast".into();
+        r.progress.seen.insert(id("mem"));
+        assert!(evaluate(&b, r).unwrap().task.is_none());
+    }
+    #[test]
     fn simulated_learners() {
         let b = Catalog::load();
         for profile in 0..4 {
@@ -285,6 +333,14 @@ mod tests {
                     assert!((2..=4).contains(&t.offers.len()), "{t:?}");
                     assert!(t.offers.iter().all(|n| p.seen.contains(n)));
                     assert!(t.offers.contains(&t.id));
+                }
+                if let Some(ctx) = &t.context {
+                    assert_eq!(t.offers.len(), 2);
+                    assert_eq!(ctx.subject.is_some(), t.mode == "agree");
+                    assert_eq!(ctx.object.is_some(), t.mode == "agree");
+                    for id in [ctx.subject, ctx.object].into_iter().flatten() {
+                        assert!(p.seen.contains(&id));
+                    }
                 }
                 if t.mode != "show" {
                     assert!(p.seen.contains(&t.id));

@@ -1,0 +1,3 @@
+eatm|eatf|hu,boy,man|hi,girl,woman|bread,cheese,apple,salad
+drinkm|drinkf|hu,boy,man|hi,girl,woman|water,juice
+wantm|wantf|hu,boy,man|hi,girl,woman|tea,apple,bread,coffee
