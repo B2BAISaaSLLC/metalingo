@@ -92,7 +92,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
     let unlocked = b
         .chapters
         .iter()
-        .position(|c| levels[c.start..c.end].iter().any(|v| *v < 2))
+        .position(|c| levels[c.start..c.end].iter().filter(|v| **v >= 2).count() < c.target)
         .unwrap_or(b.chapters.len() - 1);
     let chapter = r.focus.unwrap_or(unlocked).min(unlocked);
     let ch = &b.chapters[chapter];
@@ -115,7 +115,15 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
     };
     let learning = r.mode == "auto";
     let shown = (ch.start..ch.end).filter(|n| p.seen.contains(n)).count();
-    let unseen = (ch.start..ch.end).find(|n| !p.seen.contains(n));
+    let unseen = (ch.start..ch.end)
+        .filter(|n| !p.seen.contains(n))
+        .min_by_key(|n| {
+            if ch.kind == "Диалоги" {
+                mix(*n as u32 ^ r.seed)
+            } else {
+                *n as u32
+            }
+        });
     let pending = (ch.start..ch.end)
         .filter(|&n| p.seen.contains(&n) && levels[n] < 2)
         .count();
@@ -273,7 +281,7 @@ mod tests {
             let mut req = request();
             req.sound = profile != 1;
             let mut retries = 0;
-            for step in 1..=860 {
+            for step in 1..=(b.chapters.iter().map(|c| c.target as u32).sum::<u32>() * 5 + 100) {
                 req.seed = mix(step + profile * 1000);
                 let outcome = evaluate(&b, req).unwrap();
                 let t = outcome.task.unwrap();
@@ -316,7 +324,16 @@ mod tests {
                     ..request()
                 };
             }
-            assert_eq!(req.progress.seen.len(), b.items.len());
+            for c in &b.chapters {
+                assert!(
+                    (c.start..c.end)
+                        .filter(|n| req.progress.level(*n) >= 2)
+                        .count()
+                        >= c.target,
+                    "{} not completed",
+                    c.title
+                );
+            }
             if profile == 2 {
                 assert!(retries > 0)
             }

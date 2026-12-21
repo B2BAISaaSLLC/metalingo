@@ -7,6 +7,7 @@ pub struct Chapter {
     pub description: String,
     pub start: usize,
     pub end: usize,
+    pub target: usize,
 }
 
 #[derive(Serialize, Debug)]
@@ -31,7 +32,9 @@ impl Catalog {
     pub fn load() -> Self {
         let mut book = Self::default();
         for row in include_str!("../content/he.txt").lines() {
-            if let Some(header) = row.strip_prefix('#') {
+            if row == "@cafe" {
+                book.cafe();
+            } else if let Some(header) = row.strip_prefix('#') {
                 let mut fields = header.split('|');
                 book.add_chapter(
                     fields.next().unwrap(),
@@ -64,7 +67,10 @@ impl Catalog {
                 });
             }
         }
-        book.add_chapter("Диалоги","Заказ в студии","Гости уже в пути. Кто ест, а кто пьёт? Глагол в настоящем времени согласуется с человеком по роду. Собери фразы для ведущей.");
+        book
+    }
+    fn cafe(&mut self) {
+        self.add_chapter("Диалоги","Заказ в студии","Гости уже в пути. Кто ест, а кто пьёт? Глагол в настоящем времени согласуется с человеком по роду. Собери фразы для ведущей.");
         // Only combine attested forms. Drinking and eating have disjoint object sets.
         for (person, gender) in [
             ("boy", "m"),
@@ -85,7 +91,7 @@ impl Catalog {
                         continue;
                     }
                     let words = [person, form.as_str(), noun]
-                        .map(|id| book.items.iter().find(|e| e.id == id).unwrap());
+                        .map(|id| self.items.iter().find(|e| e.id == id).unwrap());
                     let ru = format!(
                         "{} {} {}",
                         words[0].ru,
@@ -97,7 +103,7 @@ impl Catalog {
                         }
                     );
                     let clips = words.map(|e| e.id.clone()).to_vec();
-                    book.add(Entry {
+                    self.add(Entry {
                         id: clips.join("-"),
                         plain: words.map(|e| e.plain.as_str()).join(" "),
                         he: words.map(|e| e.he.as_str()).join(" "),
@@ -113,13 +119,12 @@ impl Catalog {
                             },
                             words[1].he
                         ),
-                        chapter: book.chapters.len() - 1,
+                        chapter: self.chapters.len() - 1,
                         clips,
                     });
                 }
             }
         }
-        book
     }
     fn add_chapter(&mut self, kind: &str, title: &str, description: &str) {
         self.chapters.push(Chapter {
@@ -128,11 +133,19 @@ impl Catalog {
             description: description.into(),
             start: self.items.len(),
             end: self.items.len(),
+            target: 0,
         });
     }
     fn add(&mut self, e: Entry) {
         self.items.push(e);
-        self.chapters.last_mut().unwrap().end = self.items.len();
+        let ch = self.chapters.last_mut().unwrap();
+        ch.end = self.items.len();
+        let size = ch.end - ch.start;
+        ch.target = if ch.kind == "Диалоги" {
+            size.min(8)
+        } else {
+            size
+        };
     }
 }
 
@@ -152,7 +165,21 @@ mod tests {
             }
             assert!(!item.ru.contains("пьёт хлеб") && !item.ru.contains("ест кофе"));
         }
-        assert_eq!(b.items.iter().filter(|e| e.clips.len() > 1).count(), 96);
+        let old: serde_json::Value =
+            serde_json::from_str(include_str!("../content/legacy.json")).unwrap();
+        for legacy_id in old["items"].as_array().unwrap() {
+            assert!(
+                ids.contains(legacy_id.as_str().unwrap()),
+                "legacy record lost: {legacy_id}"
+            );
+        }
+        assert_eq!(
+            b.items
+                .iter()
+                .filter(|e| e.id.starts_with("boy-eat"))
+                .count(),
+            4
+        );
         assert!(b.chapters.iter().all(|c| c.end - c.start >= 2));
     }
 }

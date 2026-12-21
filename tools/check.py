@@ -10,6 +10,8 @@ keys = set()
 kind = ""
 groups = Counter()
 for row in (root / "content/he.txt").read_text().splitlines():
+    if row.startswith("@"):
+        continue
     if row.startswith("#"):
         kind, topic, intro = row[1:].split("|")
         assert kind and topic and intro

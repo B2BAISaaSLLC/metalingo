@@ -54,6 +54,8 @@ def main():
     mapping=config['phoneme_id_map']
     wanted=set(args.only or [])
     for row in (ROOT/'content/he.txt').read_text().splitlines():
+        if row.startswith("@"):
+            continue
         if row.startswith('#'):
             continue
         key,he,_,_,ipa,_=row.split('|')

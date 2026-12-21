@@ -40,10 +40,10 @@ function goal() {
 function routeStop(c,i) {
   const {unlocked,levels}=snapshot;
   const count=levels.slice(c.start,c.end).filter(v=>v>=2).length;
-  const locked=i>unlocked,complete=count===c.end-c.start;
+  const locked=i>unlocked,complete=count>=c.target;
   return `<button data-do="chapter:${i}" class="stop ${locked?'locked':complete?'cleared':'current'}" ${locked?'disabled':''}>
   <span class="number">${locked?icon('lock',18):complete?icon('ok'):i+1}</span>
-  <span><strong>${c.title}</strong>${!locked&&!complete?`<small>${count} из ${c.end-c.start}</small>`:''}</span>
+  <span><strong>${c.title}</strong>${!locked&&!complete?`<small>${count} из ${c.target}</small>`:''}</span>
   ${locked?'':icon('right',19)}</button>`;
 }
 function home() {
@@ -64,7 +64,7 @@ function home() {
    <div class="reviews">${review.filter(([, ,n])=>n).map(([k,t,n])=>button(`${t} · ${n} ${icon('right',17)}`,'train:'+k,'plain')).join('')}</div>
   </div>
   <section class="path">
-   <div class="heading"><h2>Темы</h2><span>${unlocked+Number(levels.every(v=>v>=2))} / ${stops.length}</span></div>
+   <div class="heading"><h2>Темы</h2><span>${unlocked+Number(book.chapters.every(c=>levels.slice(c.start,c.end).filter(v=>v>=2).length>=c.target))} / ${stops.length}</span></div>
    ${start?`<details><summary>Пройденные</summary>${stops.slice(0,start).join('')}</details>`:''}
    ${stops.slice(start,start+5).join('')}
    ${stops.length>start+5?`<details><summary>Дальше по курсу</summary>${stops.slice(start+5).join('')}</details>`:''}
