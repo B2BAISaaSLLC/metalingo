@@ -1,0 +1,31 @@
+"""Produce a scoped PWA and a portable, completely self-contained HTML copy."""
+import base64, hashlib, json, os, subprocess
+from pathlib import Path
+os.chdir(Path(__file__).resolve().parents[1])
+dist=Path("dist")
+dist.mkdir(exist_ok=True)
+target="wasm32-unknown-unknown"
+subprocess.run(["cargo","build","--locked","--release","--target",target],check=True)
+subprocess.run(["wasm-bindgen",f"target/{target}/release/metalingo.wasm","--target","web","--out-dir","target/web","--no-typescript"],check=True)
+def data(path,mime):
+    return "data:"+mime+";base64,"+base64.b64encode(Path(path).read_bytes()).decode()
+css=Path("web/app.css").read_text()
+for f in Path("assets/fonts").glob("*.woff2"):
+    css=css.replace(f.name,data(f,"font/woff2"))
+bundle=Path("target/web/metalingo.js").read_text()
+bundle+="\nconst bytes=Uint8Array.from(atob('"+base64.b64encode(Path("target/web/metalingo_bg.wasm").read_bytes()).decode()+"'),c=>c.charCodeAt(0));\n"
+bundle+="const clips="+json.dumps({p.stem:data(p,"audio/mpeg") for p in sorted(Path("assets/speech").glob("*.mp3"))})+";\n"
+bundle+="const iconUrl="+json.dumps(data("web/icon.svg","image/svg+xml"))+";\n"
+for name in ["store","icons","app","lesson"]:
+    bundle+=Path("web",name+".js").read_text()+"\n"
+page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("<!--STUDIO-->",Path("assets/art/studio.svg").read_text()).replace("/*BUNDLE*/",bundle)
+(dist/"index.html").write_text(page)
+portable="\n".join(l for l in page.splitlines() if not l.startswith('<link rel='))
+Path("target/Metalingo.html").write_text(portable)
+files=["index.html","icon.svg","icon-192.png","icon-512.png","app.webmanifest"]
+for f in files[1:]:
+    (dist/f).write_bytes((Path("web")/f).read_bytes())
+sw=Path("web/sw.js").read_text()
+digest=hashlib.sha256(sw.encode()+b"".join((dist/f).read_bytes() for f in files)).hexdigest()[:16]
+(dist/"sw.js").write_text(sw.replace("__HASH__",digest).replace("__FILES__",json.dumps(["./"]+files)))
+print(f"dist/ {digest}, {len(page.encode()):,} bytes")
