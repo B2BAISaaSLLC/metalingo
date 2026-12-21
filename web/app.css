@@ -230,7 +230,7 @@ details,
 }
 .hero {
   overflow: hidden;
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: 0 6px 16px #301c4210;
 }
 .scene {
   position: relative;
@@ -273,7 +273,7 @@ details,
 .tile,
 .option {
   border: 2px solid var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 3px 8px #27153613;
   border-radius: 15px;
   padding: 13px 22px;
   min-height: 52px;
@@ -291,7 +291,7 @@ details,
   background: #fffefa;
 }
 .heading {
-  margin: 38px 0 12px;
+  margin: 0 0 16px;
 }
 .path {
   padding: 4px 0;
@@ -342,7 +342,7 @@ details,
   font-size: 22px;
   border-color: var(--ink);
   color: var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow: 0 2px 6px #27153612;
   background: var(--gold);
 }
 .cleared .number {
@@ -587,7 +587,7 @@ summary {
 }
 .study {
   padding: 26px 20px;
-  box-shadow: 0 3px 0 var(--ink);
+  box-shadow: 0 2px 6px #27153612;
   margin-bottom: 14px;
 }
 .study p {
@@ -890,3 +890,15 @@ label select {
   overflow-wrap: anywhere;
   font: 500 14px/1.55 Nunito, sans-serif;
 }
+
+.daily, .reviews {display:flex;align-items:center;gap:14px}
+.daily {margin:24px 4px 0}
+.daily span,.heading span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.daily .ico {color:var(--blue)}
+.daily .ok {color:var(--green)}
+.path details{border:0;background:transparent;padding:0}
+.path summary{color:var(--blue);font-size:16px;padding:12px 0 12px 6px}
+.stop:not(:last-child):before{height:calc(100% - 6px)}
+.path>.stop:has(+ details)::before{display:none}
+@media(min-width:801px){.hero .cta{min-width:170px}.layout{grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);gap:clamp(24px,4vw,56px)}}
+@media(max-width:800px){.daily{font-size:15px;margin-top:18px}.heading{margin:6px 0}.stop{padding-block:10px}.path .number{width:44px;height:44px}.stop:not(:last-child):before{left:24px}}

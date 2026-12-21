@@ -32,48 +32,43 @@ function header() {
  </div></header>`;
 }
 function goal() {
-  const value = profile.days[today()] || 0;
-  return `<aside><section class="summary"><h2>Цель на сегодня ${icon("target", 25)}</h2>
- <p><strong>${value} из ${profile.goal}</strong> заданий</p>${bar(value, profile.goal)}
- <small>${value >= profile.goal ? "Цель достигнута! Можно отдохнуть." : "Одна короткая тренировка в день"}</small></section>
- <section class="summary"><h2>Моя практика</h2>${[
-   ["due", "Пора повторить", snapshot.due],
-   ["errors", "Работа над ошибками", snapshot.mistakes],
- ]
-   .map(([k, t, n]) =>
-     button(
-       `${t}<span>${n} ${icon("right", 17)}</span>`,
-       "train:" + k,
-       "lineBtn",
-     ),
-   )
-   .join("")}</section>
- <section class="note"><h3>${icon("light")} Никуд подсказывает</h3><p>${snapshot.unlocked === 0 ? "Начинай с правого края. Название буквы и звук, который она даёт, могут отличаться." : book.chapters[snapshot.unlocked].description}</p></section>
- </aside>`;
+  const count = profile.days[today()] || 0;
+  return `<section class="daily">
+   ${icon("target",25)}<strong>Сегодня</strong>${bar(count,profile.goal)}
+   <span>${count} / ${profile.goal}</span>${count>=profile.goal?icon("ok"):''}</section>`;
+}
+function routeStop(c,i) {
+  const {unlocked,levels}=snapshot;
+  const count=levels.slice(c.start,c.end).filter(v=>v>=2).length;
+  const locked=i>unlocked,complete=count===c.end-c.start;
+  return `<button data-do="chapter:${i}" class="stop ${locked?'locked':complete?'cleared':'current'}" ${locked?'disabled':''}>
+  <span class="number">${locked?icon('lock',18):complete?icon('ok'):i+1}</span>
+  <span><strong>${c.title}</strong>${!locked&&!complete?`<small>${count} из ${c.end-c.start}</small>`:''}</span>
+  ${locked?'':icon('right',19)}</button>`;
 }
 function home() {
-  const { unlocked, levels } = snapshot,
-    current = book.chapters[unlocked],
-    s = profile.session;
-  const active = s?.focus ?? unlocked;
-  const name =
-    s && s.mode !== "auto" ? "Тренировка" : book.chapters[active].title;
-  return `<main class="wrap layout"><div>
- <section class="hero"><div class="scene">${$("#studio").innerHTML}
- <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
- <div class="heroBody"><div><div class="label">${s ? "Занятие · " + s.count + " из " + profile.goal : "Тема " + (unlocked + 1) + " · " + current.kind}</div><h1>${name}</h1></div>
- ${button((s ? "Продолжить" : "Начать занятие") + icon("arrow"), "start")}</div></section>
- <div class="heading"><h2>Маршрут курса</h2><span>${unlocked + (levels.every((v) => v >= 2) ? 1 : 0)} из ${book.chapters.length} тем</span></div>
- <div class="path">${book.chapters
-   .map((c, i) => {
-     const count = levels.slice(c.start, c.end).filter((v) => v >= 2).length,
-       n = c.end - c.start;
-     const locked = i > unlocked;
-     return `<button data-do="chapter:${i}" class="stop ${locked ? "locked" : count === n ? "cleared" : "current"}" ${locked ? "disabled" : ""}>
-   <span class="number">${locked ? icon("lock", 19) : count === n ? icon("ok") : i + 1}</span>
-   <span><strong>${c.title}</strong><small>${c.kind} · ${count} из ${n}</small></span>${locked ? "" : icon("right")}</button>`;
-   })
-   .join("")}</div></div>${goal()}</main>`;
+  const {unlocked,levels}=snapshot;
+  const s=profile.session;
+  const active=s?.focus??unlocked;
+  const name=s&&s.mode!=='auto'?'Тренировка':book.chapters[active].title;
+  const start=Math.max(0,Math.min(unlocked-1,book.chapters.length-5));
+  const stops=book.chapters.map(routeStop);
+  const review=[["due","Повторить",snapshot.due],["errors","Ошибки",snapshot.mistakes]];
+  return `<main class="wrap layout">
+  <div>
+   <section class="hero"><div class="scene">${$("#studio").innerHTML}
+   <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion?'pause':'play',19)}</button></div>
+   <div class="heroBody"><h1>${name}</h1>
+   ${button((s?'Продолжить':'Начать')+icon('arrow'),'start')}</div></section>
+   ${goal()}
+   <div class="reviews">${review.filter(([, ,n])=>n).map(([k,t,n])=>button(`${t} · ${n} ${icon('right',17)}`,'train:'+k,'plain')).join('')}</div>
+  </div>
+  <section class="path">
+   <div class="heading"><h2>Темы</h2><span>${unlocked+Number(levels.every(v=>v>=2))} / ${stops.length}</span></div>
+   ${start?`<details><summary>Пройденные</summary>${stops.slice(0,start).join('')}</details>`:''}
+   ${stops.slice(start,start+5).join('')}
+   ${stops.length>start+5?`<details><summary>Дальше по курсу</summary>${stops.slice(start+5).join('')}</details>`:''}
+  </section></main>`;
 }
 function library() {
   const groups = [
@@ -97,7 +92,7 @@ function library() {
    filter === "Грамматика"
      ? grammar()
      : `<input id="query" type="search" placeholder="Поиск на русском или иврите" aria-label="Поиск">
- <div class="library">${visible.map(([e, i]) => `<article class="entry" data-index="${i}"><button data-do="entry:${i}">${he(e.he)} <span>${e.ru}</span>${done(i) ? icon("ok", 17) : ""}</button>${voice(i)}</article>`).join("")}</div><p id="empty" ${visible.length ? "hidden" : ""}>Ничего не нашлось. Новые записи появляются после знакомства в курсе.</p>`
+ <div class="library">${visible.map(([e, i]) => `<article class="entry" data-index="${i}"><button data-do="entry:${i}">${he(e.he)} <span>${e.ru}</span>${done(i) ? icon("ok", 17) : ""}</button>${voice(i)}</article>`).join("")}</div><p id="empty" ${visible.length ? "hidden" : ""}>Пока пусто</p>`
  }
  </main>`;
 }
@@ -158,14 +153,14 @@ function grammar() {
     .join("");
 }
 function practice() {
-  return `<main class="wrap narrow"><h1>Практика</h1><p>Выбери, что повторить. Здесь встречается только знакомый материал.</p>
+  return `<main class="wrap narrow"><h1>Практика</h1>
  ${[
    ["due", "replay", "Пора повторить", snapshot.due],
-   ["errors", "target", "Работа над ошибками", snapshot.mistakes],
+   ["errors", "target", "Мои ошибки", snapshot.mistakes],
    ["read", "book", "Чтение"],
    ["reverse", "back", "С русского на иврит"],
    ["listen", "wave", "На слух"],
-   ["write", "edit", "Сборка слов и фраз"],
+   ["write", "edit", "Собрать слово или фразу"],
    ["plain", "book", "Чтение без огласовок"],
    ["dictate", "edit", "Диктант"],
  ]
@@ -187,7 +182,7 @@ function settings() {
     ["large", "Увеличить иврит"],
   ];
   return `<main class="wrap narrow"><h1>Профиль</h1>
- <p>Освоено записей — <strong>${snapshot.levels.filter((v) => v >= 2).length}</strong>. Дней с занятиями — <strong>${Object.keys(profile.days).length}</strong>.</p>
+ <p>Освоено · <strong>${snapshot.levels.filter((v) => v >= 2).length}</strong> &nbsp; Дней занятий · <strong>${Object.keys(profile.days).length}</strong>.</p>
  <section class="panel"><h2>Достижения</h2>
  ${[
    [profile.xp > 0, "Первый ответ"],
@@ -212,16 +207,15 @@ function settings() {
        `<option value="${k}" ${profile.voice === k ? "selected" : ""}>${t}</option>`,
    )
    .join("")}</select></label>
- <label>Голос Тамар<select id="host"></select></label>
+ <details><summary>Голоса героев</summary><label>Голос Тамар<select id="host"></select></label>
  <label>Голос Эйтана<select id="reporter"></select></label>
- <small>В списке доступны установленные на устройстве голоса иврита для слов и фраз. Буквы и похожие чтения звучат из встроенных записей.</small>
- <small>Тамар озвучена моделью Noa. Для Эйтана у того же голоса понижены тон и форманты.</small>
+ <small>Можно выбрать голоса иврита с устройства. Встроенный голос Эйтана — пониженный тембр Noa.</small></details>
  ${list.map(([k, t]) => `<label>${t}<input type="checkbox" data-setting="${k}" ${profile[k] ? "checked" : ""}></label>`).join("")}
- <h2>Данные на этом устройстве</h2>
- <p>Копия сохранит занятия и настройки. Очистка данных браузера может удалить прогресс.</p>
+ <h2>Прогресс</h2>
+ <p>Хранится на этом устройстве.</p>
  <div class="actions">${button("Скачать копию", "save", "soft")}${button("Загрузить копию", "import", "soft")}<input type="file" id="file" accept=".json" hidden></div>
- <h2>Установка</h2>
+ <details><summary>Как установить</summary>
  <p>${location.protocol === "file:" ? "Это переносимая копия. Для установки открой сайт Metalingo по HTTPS." : "На Android выбери «Установить приложение» в меню Chrome. На iPhone открой «Поделиться» в Safari и нажми «На экран Домой»."}</p>
- <p id="offline">${navigator.serviceWorker?.controller ? "Можно заниматься без сети." : "Все звуки встроены в страницу."}</p>
+ </details><p id="offline">${navigator.serviceWorker?.controller ? "Можно заниматься без сети." : "Все звуки встроены в страницу."}</p>
  <a href="${source}">Исходный код · GNU AGPLv3</a> · <a href="${source}/blob/main/NOTICE.md">Материалы</a><details><summary>Лицензии и авторство</summary><pre id="credits"></pre></details></main>`;
 }
