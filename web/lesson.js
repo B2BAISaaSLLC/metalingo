@@ -56,15 +56,27 @@ function start(mode = "auto", focus = null, resume = false) {
   persist();
   turn();
 }
-function intro(i, ref = false) {
-  const e = book.items[i],
-    ch = book.chapters[e.chapter];
+const displayWord = text => he(text,glyphs(text).length>4 || text.includes(" ")?"phrase":"big");
+function detail(e,ref=false){
+  const ch=book.chapters[e.chapter];
+  return `<details class="explain" ${ref?"open":""}><summary>Разбор</summary>
+  <p>${e.note}</p>${ch.kind==="Слова"?`<p>Без огласовок · ${he(e.plain)}</p>`:""}
+  ${e.clips.length>1?e.clips.map(id=>{
+    const i=book.items.findIndex(x=>x.id===id);
+    const word=book.items[i];
+    return `<div class="wordLine">${he(word.he)} <span>${word.ru}</span>${voice(i)}</div>`;
+  }).join(""):""}
+  <p class="context">${ch.description}</p></details>`;
+}
+function intro(i,ref=false){
+  const e=book.items[i],ch=book.chapters[e.chapter];
+  const cue=ch.kind==="Буквы"?e.note.split(". ")[0].replace(/\.$/,""):ch.kind==="Чтение"?e.note.split(". ")[0]:"";
   return `<section class="study">
-  <div class="label">${ref ? ch.kind : "Знакомство · " + ch.title}</div>
-  ${!ref && ch.start === i ? `<p>${ch.description}</p>` : ""}
-  <div class="character">${he(e.he, e.he.length > 12 ? "phrase" : "big")}${voice(i)}</div>
-  <h1>${e.ru}</h1>${e.tr.toLowerCase() === e.ru.toLowerCase() ? "" : `<strong class="pron">${e.tr}</strong>`}
-  <p>${e.note}</p>${ch.kind === "Слова" ? `<p>Без огласовок · ${he(e.plain)}</p>` : ""}</section>`;
+    <div class="character">${displayWord(e.he)}${voice(i)}</div>
+    <h1>${e.ru}</h1>
+    ${cue?`<p class="cue">${cue}</p>`:e.tr.toLowerCase()===e.ru.toLowerCase()?"":`<strong class="pron">${e.tr}</strong>`}
+    ${i===0?`<div class="reading">${icon('back',20)} Читаем справа налево</div>`:""}
+  </section>${detail(e,ref)}`;
 }
 function turn() {
   stopAudio();
@@ -92,17 +104,17 @@ function turn() {
     title.read = "Как это читается?";
   let body = "";
   if (m === "show")
-    body = intro(i) + button("Запомнить " + icon("arrow"), "learn");
+    body = intro(i) + button("Дальше " + icon("arrow"), "learn");
   else {
     const prompt =
       m === "plain"
-        ? he(e.plain, "big")
+        ? displayWord(e.plain)
         : ["listen", "dictate"].includes(m)
           ? button(icon("speaker", 34) + " Слушать", "listen", "audioBtn")
           : m === "read"
-            ? he(e.he, e.he.length > 12 ? "phrase" : "big")
+            ? displayWord(e.he)
             : e.ru;
-    body = `<div class="label">${task.reason} · ${book.chapters[e.chapter].title}</div><h1>${title[m]}</h1>
+    body = `<h1>${title[m]}</h1>
    <div class="prompt">${prompt}</div>`;
     if (m === "dictate") {
       const known = new Set(
@@ -207,7 +219,7 @@ function grade(choice) {
         ? `<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`
         : "";
   $("#feedback").innerHTML =
-    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${e.note}</div>${button("Дальше " + icon("arrow"), "next")}`;
+    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${passed?"":`<p>${e.note.split(". ")[0]}</p>`}</div>${detail(e)}${button("Дальше " + icon("arrow"), "next")}`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }
 function finish() {
@@ -217,7 +229,7 @@ function finish() {
   persist();
   const unlockedStory = [...scenes].reverse().find(available);
   root.innerHTML = `<main class="lesson"><div class="scene good">${$("#studio").innerHTML}</div>
- <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>Верных ответов — ${s.score} из ${s.count}. Получено ${s.points} XP.</p>
+ <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>${s.score} из ${s.count} верно · +${s.points} XP</p>
  ${unlockedStory && profile.sound ? button(icon("wave") + " " + unlockedStory.title, "story:" + scenes.indexOf(unlockedStory), "soft") : ""}${button("К маршруту", "home")} ${button("Ещё одно занятие", "start", "plain")}</main>`;
   window.scrollTo(0, 0);
 }
@@ -270,7 +282,7 @@ root.addEventListener("click", (ev) => {
       hinted = true;
       const e = book.items[task.id];
       $("#feedback").innerHTML =
-        `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}. ${e.note}</p>`;
+        `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}.</p>`;
       break;
     }
     case "key":

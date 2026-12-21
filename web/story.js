@@ -4,7 +4,7 @@ const scenes = [
     title: "Две записи из Хайфы",
     names: ["shem", "sham"],
     speaker: "Тамар",
-    line: "Эйтан подписал обе записи одинаково. Тамар читает одну из них. Как перевести слово?",
+    line: "Какую запись нашла Тамар?",
     end: "Дорожки подписаны. Никуд в эфире!",
     pair: true,
   },
@@ -12,7 +12,7 @@ const scenes = [
     title: "Поворот к набережной",
     names: ["right", "left"],
     speaker: "Лера",
-    line: "Лера ведёт команду к морю. Послушай, куда она просит повернуть на перекрёстке.",
+    line: "Куда Лера просит повернуть?",
     end: "Море уже слышно. Лера разворачивает микрофон к волнам.",
     map: true,
   },
@@ -20,15 +20,15 @@ const scenes = [
     title: "Заказ для студии",
     names: ["tea", "coffee", "juice", "water"],
     speaker: "Эйтан",
-    line: "Эйтан перечисляет напитки, а ты передаёшь заказ в кафе. Что записать?",
-    end: "Заказ собран. Эйтан наконец выпьет что-нибудь горячее!",
+    line: "Что заказал Эйтан?",
+    end: "Напитки в студии. Начинаем эфир!",
     male: true,
   },
   {
     title: "Сине-белый эфир",
     names: ["flag", "song", "holiday", "country"],
     speaker: "Тамар",
-    line: "Для передачи ко Дню независимости Израиля Тамар подбирает названия глав. Какую главу она объявила?",
+    line: "Как Тамар назвала главу ко Дню независимости?",
     end: "Выпуск готов! С праздником, Израиль!",
   },
 ];
@@ -90,7 +90,7 @@ function story() {
   choiceIds.splice(at, 0, trackId);
   root.innerHTML = `<main class="lesson story">
  <div class="scene">${$(script.map ? "#lera" : "#studio").innerHTML}</div>
- <div class="label">${script.speaker} · ${storyTurn + 1} из 2</div>
+ 
  <h1>${script.title}</h1><p>${storyTurn ? "Послушай вторую реплику." : script.line}</p>
  ${button(icon("speaker") + " Слушать", "track", "audioBtn")}
  <div class="options">${choiceIds.map((n) => button(book.items[n].ru, "pick:" + n, "option")).join("")}</div>
@@ -121,6 +121,6 @@ function chooseTrack(n) {
   } else {
     hinted = true;
     $("#feedback").innerHTML =
-      `<p>Нужен ещё дубль. ${he(e.he)} · ${e.tr}. ${e.note}</p>`;
+      `<p>Ещё дубль! ${he(e.he)} · ${e.tr}</p>`;
   }
 }

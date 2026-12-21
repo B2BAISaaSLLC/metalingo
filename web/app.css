@@ -902,3 +902,18 @@ label select {
 .path>.stop:has(+ details)::before{display:none}
 @media(min-width:801px){.hero .cta{min-width:170px}.layout{grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);gap:clamp(24px,4vw,56px)}}
 @media(max-width:800px){.daily{font-size:15px;margin-top:18px}.heading{margin:6px 0}.stop{padding-block:10px}.path .number{width:44px;height:44px}.stop:not(:last-child):before{left:24px}}
+
+.study{padding-block:30px}
+.study .cue,.reading{font-size:18px}
+.reading{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--blue);font-weight:850;margin:18px auto 0}
+.character{flex-direction:column;gap:4px;padding-bottom:14px}
+.character .voice{height:52px;width:52px}
+.character .big{font-size:calc(118px * var(--scale))}
+.lesson .study .phrase{font-size:calc(clamp(33px,8vw,60px) * var(--scale))}
+.lesson .study .context,.context{color:var(--dim);font-size:16px}
+.explain {text-align:left;background:transparent;border:0;padding:0 12px}
+.explain summary{padding:10px 0;color:var(--blue);font-size:16px}
+.wordLine{display:flex;align-items:center;gap:13px;border-top:1px solid var(--stroke);padding-block:6px}
+.wordLine span{flex:1}
+@media(max-width:800px){.lesson .study .big{font-size:calc(92px * var(--scale))}}
+@media(max-height:650px){.lesson .study{padding:12px}.lesson .study .big{font-size:calc(70px * var(--scale))}}
