@@ -134,7 +134,7 @@
 .playing #ear{animation:twitch .68s linear infinite}
 </style>
 <g id="nikud" class="line">
- <path fill="#221d40" d="M398 451Q404 333 508 336Q612 334 633 449Z"/>
+ <path fill="#221d40" d="M411 431Q404 333 508 336Q610 334 617 417Q607 441 539 439L450 439Q418 442 411 431Z"/>
  <path fill="#1644c9" d="M448 377Q381 343 391 390L427 394L398 418Q437 425 457 391"/>
  <path fill="#2060fa" d="M413 351L605 349L556 430Q461 414 413 351Z"/>
  <path fill="none" stroke="#fff9dc" d="M482 386L568 407M502 377L576 394"/>
