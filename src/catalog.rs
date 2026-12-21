@@ -41,8 +41,11 @@ impl Catalog {
             .map(|line| line.split_once('|').unwrap())
             .collect();
         for row in include_str!("../content/he.txt").lines() {
-            if row == "@cafe" {
-                book.cafe();
+            if let Some(spec) = row.strip_prefix('@') {
+                let mut fields = spec.split('|');
+                let group = fields.next().unwrap();
+                book.add_chapter("Диалоги", fields.next().unwrap(), fields.next().unwrap());
+                book.sentences(group);
             } else if let Some(header) = row.strip_prefix('#') {
                 let mut fields = header.split('|');
                 book.add_chapter(
@@ -82,59 +85,40 @@ impl Catalog {
         book.pairs = crate::pairs::index(&book);
         book
     }
-    fn cafe(&mut self) {
-        self.add_chapter("Диалоги","Заказ в студии","Гости уже в пути. Кто ест, а кто пьёт? Глагол в настоящем времени согласуется с человеком по роду. Собери фразы для ведущей.");
-        // Only combine attested forms. Drinking and eating have disjoint object sets.
-        for (person, gender) in [
-            ("boy", "m"),
-            ("girl", "f"),
-            ("man", "m"),
-            ("woman", "f"),
-            ("hu", "m"),
-            ("hi", "f"),
-        ] {
-            for verb in ["eat", "drink", "want"] {
-                let form = format!("{verb}{gender}");
-                let food = ["bread", "apple", "salad", "cheese"];
-                let drink = ["tea", "water", "juice", "coffee"];
-                for noun in food.into_iter().chain(drink) {
-                    if (verb == "eat" && drink.contains(&noun))
-                        || (verb == "drink" && food.contains(&noun))
-                    {
-                        continue;
+    fn sentences(&mut self, group: &str) {
+        for rule in crate::pairs::rules().filter(|r| r.group == group) {
+            for (gender, form) in rule.forms.iter().enumerate() {
+                for &person in &rule.subjects[gender] {
+                    for &(noun, accusative) in &rule.objects {
+                        let words = [person, *form, noun].map(|id| {
+                            self.items
+                                .iter()
+                                .find(|e| e.id == id)
+                                .unwrap_or_else(|| panic!("Missing prerequisite: {id}"))
+                        });
+                        let ru = format!(
+                            "{} {} {}",
+                            words[0].ru,
+                            words[1].ru.split(" (").next().unwrap(),
+                            accusative.unwrap_or(&words[2].ru)
+                        );
+                        let clips = words.map(|e| e.id.clone()).to_vec();
+                        self.add(Entry {
+                            id: clips.join("-"),
+                            plain: words.map(|e| e.plain.as_str()).join(" "),
+                            he: words.map(|e| e.he.as_str()).join(" "),
+                            ru,
+                            tr: words.map(|e| e.tr.as_str()).join(" "),
+                            note: format!(
+                                "{} → {}. {}",
+                                words[0].he,
+                                words[1].he,
+                                rule.clue(gender)
+                            ),
+                            chapter: self.chapters.len() - 1,
+                            clips,
+                        });
                     }
-                    let words = [person, form.as_str(), noun]
-                        .map(|id| self.items.iter().find(|e| e.id == id).unwrap());
-                    let ru = format!(
-                        "{} {} {}",
-                        words[0].ru,
-                        words[1].ru.split(" (").next().unwrap(),
-                        match (verb, noun) {
-                            ("eat" | "want", "apple") => "яблоко",
-                            (_, "water") => "воду",
-                            _ => &words[2].ru,
-                        }
-                    );
-                    let clips = words.map(|e| e.id.clone()).to_vec();
-                    self.add(Entry {
-                        id: clips.join("-"),
-                        plain: words.map(|e| e.plain.as_str()).join(" "),
-                        he: words.map(|e| e.he.as_str()).join(" "),
-                        ru,
-                        tr: words.map(|e| e.tr.as_str()).join(" "),
-                        note: format!(
-                            "{} — {}. Форма «{}» согласуется с подлежащим.",
-                            words[0].he,
-                            if gender == "m" {
-                                "мужской род"
-                            } else {
-                                "женский род"
-                            },
-                            words[1].he
-                        ),
-                        chapter: self.chapters.len() - 1,
-                        clips,
-                    });
                 }
             }
         }
@@ -178,6 +162,16 @@ mod tests {
             }
             assert!(!item.ru.contains("пьёт хлеб") && !item.ru.contains("ест кофе"));
         }
+        assert!(
+            b.items
+                .iter()
+                .any(|e| e.id == "hi-readf-book" && e.ru == "она читает книгу")
+        );
+        assert!(
+            !b.items
+                .iter()
+                .any(|e| e.id == "hi-readm-book" || e.id == "hu-eatm-water")
+        );
         let old: serde_json::Value =
             serde_json::from_str(include_str!("../content/legacy.json")).unwrap();
         for legacy_id in old["items"].as_array().unwrap() {

@@ -58,22 +58,47 @@ pub fn index(b: &Catalog) -> Vec<Vec<Pair>> {
             });
         }
     }
-    for line in include_str!("../content/agreement.txt").lines() {
-        let f: Vec<_> = line.split('|').collect();
-        assert_eq!(f.len(), 5);
+    for rule in rules() {
         for k in 0..2 {
-            result[id(f[k])].push(Pair {
-                other: id(f[1 - k]),
-                subjects: f[2 + k].split(',').map(id).collect(),
-                objects: f[4].split(',').map(id).collect(),
-                explanation: if k == 0 {
-                    "Подлежащее мужского рода."
-                } else {
-                    "Подлежащее женского рода."
-                }
-                .into(),
+            result[id(rule.forms[k])].push(Pair {
+                other: id(rule.forms[1 - k]),
+                subjects: rule.subjects[k].iter().copied().map(id).collect(),
+                objects: rule.objects.iter().map(|(key, _)| id(key)).collect(),
+                explanation: rule.clue(k).into(),
             });
         }
     }
     result
+}
+
+pub struct Rule {
+    pub group: &'static str,
+    pub forms: [&'static str; 2],
+    pub subjects: [Vec<&'static str>; 2],
+    pub objects: Vec<(&'static str, Option<&'static str>)>,
+}
+impl Rule {
+    pub fn clue(&self, k: usize) -> &'static str {
+        ["Подлежащее мужского рода.", "Подлежащее женского рода."][k]
+    }
+}
+pub fn rules() -> impl Iterator<Item = Rule> {
+    include_str!("../content/agreement.txt")
+        .lines()
+        .map(|line| {
+            let f: Vec<_> = line.split('|').collect();
+            assert_eq!(f.len(), 6);
+            Rule {
+                group: f[0],
+                forms: [f[1], f[2]],
+                subjects: [f[3], f[4]].map(|s| s.split(',').collect()),
+                objects: f[5]
+                    .split(',')
+                    .map(|s| match s.split_once(':') {
+                        Some((key, form)) => (key, Some(form)),
+                        None => (s, None),
+                    })
+                    .collect(),
+            }
+        })
 }

@@ -1,3 +1,6 @@
-eatm|eatf|hu,boy,man|hi,girl,woman|bread,cheese,apple,salad
-drinkm|drinkf|hu,boy,man|hi,girl,woman|water,juice
-wantm|wantf|hu,boy,man|hi,girl,woman|tea,apple,bread,coffee
+cafe|eatm|eatf|boy,man,hu|girl,woman,hi|bread,apple,salad,cheese
+cafe|drinkm|drinkf|boy,man,hu|girl,woman,hi|tea,water:воду,juice,coffee
+cafe|wantm|wantf|boy,man,hu|girl,woman,hi|bread,apple,salad,cheese,tea,water:воду,juice,coffee
+press|readm|readf|boy,friend,hu|girl,friendf,hi|letter,paper:газету,story,message,article:статью,book:книгу
+press|writem|writef|boy,friend,hu|girl,friendf,hi|letter,story,message,article:статью,text
+press|sendm|sendf|boy,friend,hu|girl,friendf,hi|letter,message,article:статью
