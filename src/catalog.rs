@@ -1,4 +1,5 @@
 use serde::Serialize;
+use std::collections::BTreeSet;
 
 #[derive(Serialize, Debug)]
 pub struct Chapter {
@@ -26,6 +27,8 @@ pub struct Entry {
 pub struct Catalog {
     pub chapters: Vec<Chapter>,
     pub items: Vec<Entry>,
+    #[serde(skip)]
+    pub ambiguous: BTreeSet<String>,
 }
 
 impl Catalog {
@@ -65,6 +68,12 @@ impl Catalog {
                     chapter: book.chapters.len() - 1,
                     clips: vec![f[0].into()],
                 });
+            }
+        }
+        let mut distinct = BTreeSet::new();
+        for entry in &book.items {
+            if !distinct.insert(&entry.plain) {
+                book.ambiguous.insert(entry.plain.clone());
             }
         }
         book

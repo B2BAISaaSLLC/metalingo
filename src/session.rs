@@ -88,7 +88,12 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         p.record(a.id, &a.mode, r.day, pass, a.hint, a.choice);
         passed = Some(pass)
     }
-    let levels: Vec<_> = (0..b.items.len()).map(|n| p.level(n)).collect();
+    let mut levels = vec![0; b.items.len()];
+    let mut shown_per_chapter = vec![0; b.chapters.len()];
+    for &id in &p.seen {
+        levels[id] = p.level(id);
+        shown_per_chapter[b.items[id].chapter] += 1;
+    }
     let unlocked = b
         .chapters
         .iter()
@@ -98,23 +103,20 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
     let ch = &b.chapters[chapter];
     let due = p.skills.values().filter(|m| m.due <= r.day).count();
     let mistakes = p.skills.values().filter(|m| m.retry).count();
-    let mut candidates = Vec::new();
+    let mut best = None;
     let mut offer = |id: usize, mode: &str, priority: i32, reason: &'static str| {
         let random = mix(r.seed ^ ((id as u32 + 1) * 117 + mode.len() as u32 * 7));
         let score =
             priority * 1000 + (random % 1000) as i32 - if p.last == Some(id) { 2500 } else { 0 };
-        candidates.push((
-            score,
-            Task {
-                id,
-                mode: mode.into(),
-                reason,
-                offers: vec![],
-            },
-        ));
+        if best
+            .as_ref()
+            .is_none_or(|(current, _, _, _)| score >= *current)
+        {
+            best = Some((score, id, mode.to_string(), reason));
+        }
     };
     let learning = r.mode == "auto";
-    let shown = (ch.start..ch.end).filter(|n| p.seen.contains(n)).count();
+    let shown = shown_per_chapter[chapter];
     let unseen = (ch.start..ch.end)
         .filter(|n| !p.seen.contains(n))
         .min_by_key(|n| {
@@ -141,17 +143,16 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         }
         let local = item.chapter == chapter;
         for mode in MODES {
+            if !learning && MODES.contains(&r.mode.as_str()) && mode != r.mode {
+                continue;
+            }
             let m = p.get(n, mode);
             if matches!(mode, "dictate" | "plain") {
                 if group.kind != "Слова" || levels[n] < 2 {
                     continue;
                 }
                 // Don't ask for an isolated reading of an ambiguous consonantal skeleton.
-                if mode == "plain"
-                    && b.items
-                        .iter()
-                        .any(|e| e.id != item.id && e.plain == item.plain)
-                {
+                if mode == "plain" && b.ambiguous.contains(&item.plain) {
                     continue;
                 }
             }
@@ -195,10 +196,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     continue;
                 }
             } else {
-                if (r.mode == "errors" && !m.retry)
-                    || (r.mode == "due" && !overdue)
-                    || (MODES.contains(&r.mode.as_str()) && mode != r.mode)
-                {
+                if (r.mode == "errors" && !m.retry) || (r.mode == "due" && !overdue) {
                     continue;
                 }
                 (
@@ -212,43 +210,40 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     "Тренировка",
                 )
             };
-            if !matches!(mode, "write" | "dictate")
-                && (group.start..group.end)
-                    .filter(|i| p.seen.contains(i))
-                    .take(2)
-                    .count()
-                    < 2
-            {
+            if !matches!(mode, "write" | "dictate") && shown_per_chapter[item.chapter] < 2 {
                 continue;
             }
             offer(n, mode, priority, reason);
         }
     }
-    let task = candidates
-        .into_iter()
-        .max_by_key(|x| x.0)
-        .map(|(_, mut t)| {
-            if !matches!(t.mode.as_str(), "show" | "write" | "dictate") {
-                let x = &b.items[t.id];
-                let g = &b.chapters[x.chapter];
-                let wrong = p.get(t.id, &t.mode).confused;
-                let mut pool: Vec<_> = (g.start..g.end)
-                    .filter(|i| {
-                        let y = &b.items[*i];
-                        p.seen.contains(i)
-                            && y.he != x.he
-                            && y.ru != x.ru
-                            && (t.mode != "listen" || x.tr != y.tr)
-                    })
-                    .collect();
-                pool.sort_by_key(|i| (Some(*i) != wrong, mix(*i as u32 ^ r.seed)));
-                pool.truncate(3);
-                pool.push(t.id);
-                pool.sort_by_key(|i| mix(*i as u32 ^ r.seed ^ 0x98765432));
-                t.offers = pool;
-            }
-            t
-        });
+    let task = best.map(|(_, id, mode, reason)| {
+        let mut t = Task {
+            id,
+            mode,
+            reason,
+            offers: Vec::new(),
+        };
+        if !matches!(t.mode.as_str(), "show" | "write" | "dictate") {
+            let x = &b.items[t.id];
+            let g = &b.chapters[x.chapter];
+            let wrong = p.get(t.id, &t.mode).confused;
+            let mut pool: Vec<_> = (g.start..g.end)
+                .filter(|i| {
+                    let y = &b.items[*i];
+                    p.seen.contains(i)
+                        && y.he != x.he
+                        && y.ru != x.ru
+                        && (t.mode != "listen" || x.tr != y.tr)
+                })
+                .collect();
+            pool.sort_by_key(|i| (Some(*i) != wrong, mix(*i as u32 ^ r.seed)));
+            pool.truncate(3);
+            pool.push(t.id);
+            pool.sort_by_key(|i| mix(*i as u32 ^ r.seed ^ 0x98765432));
+            t.offers = pool;
+        }
+        t
+    });
     Some(ResultState {
         progress: r.progress,
         levels,
