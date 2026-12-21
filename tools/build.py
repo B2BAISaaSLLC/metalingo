@@ -21,7 +21,9 @@ bundle+="const credits="+json.dumps("\n\n".join(Path(f).read_text() for f in not
 bundle+="const legacyCatalog="+Path("content/legacy.json").read_text()+";\n"
 for name in ["progress","store","icons","app","visual","story","lesson"]:
     bundle+=Path("web",name+".js").read_text()+"\n"
-page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("<!--STUDIO-->",Path("assets/art/studio.svg").read_text()).replace("<!--LERA-->",Path("assets/art/lera.svg").read_text()).replace("/*BUNDLE*/",bundle)
+page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("/*BUNDLE*/",bundle)
+for scene in ["studio","lera","market"]:
+    page=page.replace("<!--"+scene.upper()+"-->",Path(f"assets/art/{scene}.svg").read_text())
 (dist/"index.html").write_text(page)
 portable="\n".join(l for l in page.splitlines() if not l.startswith('<link rel='))
 Path("target/Metalingo.html").write_text(portable)

@@ -126,19 +126,31 @@ with sync_playwright() as pw:
             click('check')
             page.wait_for_selector('.result')
         click('home')
-    for n in range(4):
+    # Current content IDs exercise stories that postdate the numeric backup.
+    click('person')
+    with page.expect_download() as save:click('save')
+    expanded=json.loads(save.value.path().read_text())
+    expanded['session']=None
+    expanded['progress']['seen']=[line.split('|')[0] for line in (dist.parent/'content/he.txt').read_text().splitlines() if not line.startswith(('#','@'))]
+    page.locator('#file').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(expanded).encode()})
+    page.wait_for_selector(".hero")
+    for n in range(7):
         click('practice')
         click('stories')
         click('story:'+str(n))
         fit()
+        if n==4:
+            assert page.locator('#balance').count()==1
+            assert page.locator('.option svg.produce').count()==4
         for turn in range(2):
+            fit()
             click('track')
             for choice in page.locator('.option').all():
                 if choice.is_disabled():break
                 choice.click()
             if turn==0:click('second')
         assert page.locator('.option').first.is_disabled()
-    print('Dictation, keyboard, assembly, unpointed text and four stories OK')
+    print('Dictation, keyboard, assembly, unpointed text paired exercises and seven stories OK')
     assert not errors,errors
     print("Offline session, audio, reload, search, backup, import and 5 layouts OK")
     browser.close()

@@ -931,3 +931,4 @@ label select {
 .gap { display: inline-block; min-width: 1.7em; color: var(--blue); border-bottom: 3px solid currentColor; }
 
 .keyboard .space { grid-column: span 3; font-size: 15px; }
+.produce{width:clamp(54px,18vw,96px);height:auto}

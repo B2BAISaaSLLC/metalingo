@@ -14,7 +14,7 @@ const scenes = [
     speaker: "Лера",
     line: "Куда Лера просит повернуть?",
     end: "Море уже слышно. Лера разворачивает микрофон к волнам.",
-    map: true,
+    art: "lera",
   },
   {
     title: "Заказ для студии",
@@ -31,9 +31,38 @@ const scenes = [
     line: "Как Тамар назвала главу ко Дню независимости?",
     end: "Выпуск готов! С праздником, Израиль!",
   },
+  {
+    title: "Никуд на рынке",
+    names: ["orange", "banana", "lemon", "grapes"],
+    follow: ["onekg", "halfkg"],
+    line: "Что купить для Тамар?",
+    next: "Сколько взвесить?",
+    art: "market",
+    end: "Пакет у Тамар. Апельсин у Никуда.",
+  },
+  {
+    title: "Успеть к эфиру",
+    names: ["sixhalf", "sevenhalf", "eighthalf", "ninehalf"],
+    follow: ["sixquarter", "sevenquarter", "eightquarter", "toeight"],
+    line: "Во сколько Лера ждёт звонка?",
+    next: "А когда она выйдет на связь в другой день?",
+    art: "lera",
+    end: "Записано! Лера в эфире.",
+  },
+  {
+    title: "За минуту до новостей",
+    names: ["message", "letter", "article", "paper"],
+    follow: ["readm", "writem", "sendm"],
+    line: "Что получил Эйтан?",
+    next: "Что он делает?",
+    male: true,
+    end: "Запись готова. Передаём слово Тамар!",
+  },
 ];
 function sceneIds(s) {
-  return s.names.map((id) => book.items.findIndex((e) => e.id === id));
+  return [...s.names, ...(s.follow || [])].map((id) =>
+    book.items.findIndex((e) => e.id === id),
+  );
 }
 function available(s) {
   return sceneIds(s).every((i) => snapshot.progress.seen.includes(i));
@@ -67,13 +96,17 @@ function openStory(k) {
   // Revisit heard-but-confused words first. Only previously introduced words enter the scene.
   const trouble = (i) =>
     Number(!!snapshot.progress.skills[i + ":listen"]?.retry);
-  const ids = sceneIds(script);
-  const start = Math.floor(Math.random() * ids.length);
-  parts = ids
-    .slice(start)
-    .concat(ids.slice(0, start))
-    .sort((a, b) => trouble(b) - trouble(a))
-    .slice(0, 2);
+  const sample = (names) => {
+    const ids = sceneIds({ names });
+    const start = Math.floor(Math.random() * ids.length);
+    return ids
+      .slice(start)
+      .concat(ids.slice(0, start))
+      .sort((a, b) => trouble(b) - trouble(a))
+      .slice(0, 2);
+  };
+  parts = sample(script.names);
+  if (script.follow) parts[1] = sample(script.follow)[0];
   storyTurn = 0;
   story();
 }
@@ -84,16 +117,16 @@ function story() {
   graded = false;
   hinted = false;
   trackId = parts[storyTurn];
-  const ids = sceneIds(script);
+  const ids = sceneIds({ names: (storyTurn && script.follow) || script.names });
   choiceIds = ids.filter((i) => i !== trackId);
   const at = Math.floor(Math.random() * ids.length);
   choiceIds.splice(at, 0, trackId);
   root.innerHTML = `<main class="lesson story">
- <div class="scene">${$(script.map ? "#lera" : "#studio").innerHTML}</div>
+ <div class="scene">${$("#" + (script.art || "studio")).innerHTML}</div>
  
- <h1>${script.title}</h1><p>${storyTurn ? "Послушай вторую реплику." : script.line}</p>
+ <h1>${script.title}</h1><p>${storyTurn ? script.next || "А теперь вторая запись." : script.line}</p>
  ${button(icon("speaker") + " Слушать", "track", "audioBtn")}
- <div class="options">${choiceIds.map((n) => button(book.items[n].ru, "pick:" + n, "option")).join("")}</div>
+ <div class="options">${choiceIds.map((n) => button(produce(book.items[n]) || visual(book.items[n]) || book.items[n].ru, "pick:" + n, "option")).join("")}</div>
  <div id="feedback" role="status"></div>${button("К практике", "practice", "plain")}</main>`;
   window.scrollTo(0, 0);
 }
@@ -114,13 +147,18 @@ function chooseTrack(n) {
   }
   if (ok) {
     graded = true;
-    document.querySelectorAll(".option").forEach((el) => (el.disabled = true));
+    document.querySelectorAll(".option").forEach((el) => {
+      el.disabled = true;
+      if (el.dataset.do === "pick:" + n) el.classList.add("right");
+    });
     $("#feedback").innerHTML =
       `<p>${he(e.he)} · ${e.tr} · ${e.ru}</p>` +
       (storyTurn ? script.end : button("Дальше " + icon("arrow"), "second"));
   } else {
     hinted = true;
-    $("#feedback").innerHTML =
-      `<p>Ещё дубль! ${he(e.he)} · ${e.tr}</p>`;
+    const wrong = $('[data-do="pick:' + n + '"]');
+    wrong.classList.add("wrong");
+    wrong.disabled = true;
+    $("#feedback").innerHTML = `<p>Ещё дубль! ${he(e.he)} · ${e.tr}</p>`;
   }
 }
