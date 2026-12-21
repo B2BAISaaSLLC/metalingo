@@ -208,6 +208,7 @@
   <rect x="914" y="407" width="16" height="18" rx="4" fill="#fff3cd" class="fine"/>
   <path fill="#af6044" d="M1001 356L966 369L912 372Q897 374 899 395L899 408Q909 422 919 409L923 396Q935 402 942 395Q954 406 965 391L1005 386"/>
   <path fill="none" class="fine" d="M921 397L924 386M942 395L944 384"/>
+  <path fill="#36bfd0" d="M968 363L1014 342L1025 394L977 400Z"/>
  </g>
 </g>
 <g fill="#211e3b">
