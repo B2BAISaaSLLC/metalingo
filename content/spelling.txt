@@ -19,3 +19,5 @@ bed|מיטה
 clocktwo|השעה שתיים
 paper|עיתון
 story|סיפור
+willwritem|יכתוב
+willwritef|תכתוב
