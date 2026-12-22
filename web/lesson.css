@@ -211,10 +211,15 @@
 .lesson .option b {
   font-size: calc(clamp(34px, 10cqw, 51px) * var(--scale));
 }
+@container (max-width: 350px) {
+  .large .lesson .option b.big {
+    font-size: calc(9.8cqw * var(--scale));
+  }
+}
 .lesson .option b.phrase {
   font-size: calc(clamp(24px, 6.8cqw, 36px) * var(--scale));
 }
-.lesson .options:has(.phrase) {
+.lesson .options:has(.phrase, .longChoice) {
   grid-template-columns: 1fr;
 }
 .lesson .option.right {
@@ -358,7 +363,7 @@
   .onAir {
     min-height: clamp(144px, 46cqw, 196px);
   }
-  .onAir:not(.wide) .nikud {
+  .onAir:not(.wide, .medium) .nikud {
     width: min(40%, 173px);
     left: 6%;
   }

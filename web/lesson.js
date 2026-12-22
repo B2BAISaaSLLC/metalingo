@@ -204,11 +204,13 @@ function turn() {
         ? "wide"
         : m === "read" || m === "plain"
           ? stageSize(m === "plain" ? e.plain : e.he)
-          : ["listen", "dictate", "blend"].includes(m)
-            ? ""
-            : e.ru.length > 10
-              ? "wide"
-              : "";
+          : m === "blend"
+            ? stageSize(task.blend.he)
+            : ["listen", "dictate"].includes(m) || canPicture(e)
+              ? ""
+              : e.ru.length > 7
+                ? "wide"
+                : "";
     body = `<h1>${title[m]}</h1>${stage(prompt, size, ["listen", "dictate"].includes(m))}`;
     if (m === "dictate") {
       const known = new Set(
@@ -242,9 +244,13 @@ function turn() {
               ? task.blend.labels[j]
               : ["read", "plain"].includes(m)
                 ? visual(y) || y.ru
-                : he(y.he, y.he.length > 10 ? "phrase" : ""),
+                : displayWord(y.he),
             "answer:" + j,
-            "option",
+            ["read", "plain"].includes(m) &&
+              !canPicture(y) &&
+              y.ru.split(" ").some((word) => word.length > 10)
+              ? "option longChoice"
+              : "option",
           );
         })
         .join("")}</div>`;
