@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#fffaf0">
 <title>Metalingo · Иврит с нуля</title>
 <link rel="manifest" href="app.webmanifest">
@@ -28,6 +29,7 @@
   font-display: swap;
 }
 :root {
+  color-scheme: only light;
   --ink: #221e3c;
   --paper: #fffaf0;
   --blue: #204fdc;
@@ -56,8 +58,21 @@ h3,
 p {
   margin: 0;
 }
-body {
+/* Embedded HTML viewers can replace the document background with black.
+   Give the application its own opaque paint layer and foreground. */
+body, #app {
+  margin: 0;
+  color-scheme: only light;
+  color: var(--ink);
+  background-color: var(--paper);
+  min-height: 100vh;
   min-height: 100dvh;
+}
+#app {
+  display: flow-root;
+  isolation: isolate;
+  caret-color: var(--blue);
+  scrollbar-color: var(--dim) var(--paper);
 }
 .large {
   --scale: 1.24;
@@ -1003,11 +1018,1204 @@ label select {
   .tabs.bookTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
   .tabs.bookTabs button {padding:4px 1px;font-size:clamp(14px,4.2vw,16px)}
 }
+
+/* One steady view of the bay. The letter stays put when Nikud reacts. */
+.lesson {
+  --edge: #211d3c;
+  width: min(580px, 92%);
+  padding-block: max(12px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  background-color: var(--paper);
+  container-type: inline-size;
+}
+.lessonTop {
+  margin-bottom: clamp(10px, 2vh, 22px);
+  gap: 14px;
+}
+.lessonTop b {
+  font-weight: 950;
+  font-variant-numeric: tabular-nums;
+}
+.lessonTop .plain {
+  color: var(--ink);
+  margin-left: -6px;
+}
+.lessonTop progress {
+  height: 16px;
+  border: 2px solid var(--ink);
+  background: #eee5d7;
+}
+.lessonTop progress::-webkit-progress-value {
+  background: #ffc540;
+  box-shadow: inset 0 3px #ffe58f;
+}
+.lessonTop progress::-moz-progress-bar {
+  background: #ffc540;
+}
+.exercise > h1 {
+  font-size: clamp(22px, 6.4cqw, 31px);
+  margin: 0 auto 15px;
+}
+.lesson .study {
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  margin: 0 auto 8px;
+}
+.onAir {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 2px solid var(--edge);
+  min-height: clamp(160px, 54cqw, 280px);
+  background: #91d6ff;
+}
+.bay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.bay > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.nikud {
+  position: absolute;
+  left: 2%;
+  bottom: -1%;
+  width: 45%;
+  pointer-events: none;
+  z-index: 1;
+}
+.nikud > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.onAir .prompt {
+  background: #fffef8;
+  color: var(--edge);
+  border: 2px solid var(--edge);
+  box-shadow: 0 4px 8px #38275921;
+  border-radius: 24px;
+  position: relative;
+  width: 47%;
+  min-width: 0;
+  min-height: clamp(106px, 35cqw, 178px);
+  margin: 16px 5% 22px 0;
+  padding: 7px;
+  font-size: clamp(20px, 5.6cqw, 29px);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.onAir .prompt::before {
+  content: "";
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  top: 55%;
+  left: -10px;
+  background: inherit;
+  border: solid var(--edge);
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 4px;
+  transform: skewY(-12deg) rotate(38deg);
+}
+.onAir .prompt .big,
+.lesson .study .onAir .prompt .big {
+  font-size: calc(clamp(68px, 23cqw, 104px) * var(--scale));
+  line-height: 1.35;
+}
+.onAir.medium .nikud {
+  width: 39%;
+  left: 0;
+}
+.onAir.medium .prompt {
+  width: 54%;
+  margin-right: 4%;
+}
+.onAir.medium .prompt .big,
+.lesson .study .onAir.medium .prompt .big {
+  font-size: calc(clamp(41px, 15cqw, 77px) * var(--scale));
+}
+.onAir.wide {
+  min-height: clamp(146px, 43cqw, 220px);
+}
+.onAir.wide .nikud {
+  width: 30%;
+  left: 0;
+}
+.onAir.wide .prompt {
+  width: 65%;
+  margin-right: 3%;
+  font-size: clamp(18px, 5cqw, 23px);
+}
+.onAir.wide .prompt .big,
+.lesson .study .onAir.wide .prompt .big,
+.onAir.wide .prompt .phrase,
+.lesson .study .onAir.wide .prompt .phrase,
+.onAir .sentence b {
+  font-size: calc(clamp(24px, 7.4cqw, 43px) * var(--scale));
+  line-height: 1.65;
+}
+.onAir .sentence {
+  font-size: 22px;
+}
+.onAir .audioBtn {
+  font-size: clamp(15px, 4.4cqw, 20px);
+  padding: 9px 13px;
+  border-radius: 20px;
+  flex-direction: column;
+  gap: 4px;
+}
+.onAir .dial {
+  width: min(26cqw, 125px);
+}
+.onAir .prompt:has(.dial) {
+  margin: 14px 5% 21px 0;
+}
+.onAir .fruit {
+  width: 98%;
+}
+.study .readout {
+  margin: 20px auto 0;
+  gap: 10px;
+}
+.readout h1 {
+  font-size: clamp(22px, 7cqw, 32px);
+}
+.readout .voice {
+  background: #dfeaff;
+}
+.study .cue {
+  font-size: 17px;
+  margin-top: 8px;
+}
+.study .pron {
+  display: block;
+  margin: 6px auto 0;
+}
+.study .reading {
+  font-size: 16px;
+  margin-top: 14px;
+}
+.lesson .options {
+  gap: 12px;
+  margin: 17px auto 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lesson .options .option,
+.lesson .tile {
+  position: relative;
+  color: var(--edge);
+  min-height: clamp(60px, 17cqw, 78px);
+  border: 2px solid #332a51;
+  border-radius: 17px;
+  box-shadow:
+    0 3px 0 #352c4e,
+    0 6px 9px #30254c13;
+  padding: 9px 8px;
+  line-height: 1.22;
+  font-size: clamp(17px, 5cqw, 21px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.lesson .option b {
+  font-size: calc(clamp(34px, 10cqw, 51px) * var(--scale));
+}
+@container (max-width: 350px) {
+  .large .lesson .option b.big {
+    font-size: calc(9.8cqw * var(--scale));
+  }
+}
+.lesson .option b.phrase {
+  font-size: calc(clamp(24px, 6.8cqw, 36px) * var(--scale));
+}
+.lesson .options:has(.phrase, .longChoice) {
+  grid-template-columns: 1fr;
+}
+.lesson .option.right {
+  background: #b3f3cb;
+  border-color: #096948;
+  box-shadow: 0 3px #096948;
+  color: #07472e;
+}
+.lesson .option.wrong {
+  background: #ffdfca;
+  border-color: #ad4434;
+  box-shadow: 0 3px #ad4434;
+  color: #812918;
+}
+.lesson .option:is(.right, .wrong)::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 16px;
+  color: #fff;
+  line-height: 1;
+}
+.lesson .option.right::after {
+  content: "✓";
+  background: #096948;
+}
+.lesson .option.wrong::after {
+  content: "×";
+  background: #ad4434;
+  font-size: 21px;
+}
+.lesson :is(.cta, .audioBtn) {
+  box-shadow:
+    0 3px #162868,
+    0 6px 9px #17336a13;
+  border-color: #162868;
+  font-size: 18px;
+}
+.lesson :is(.cta, .option, .audioBtn, .tile):not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.lesson .explain {
+  padding: 0 6px;
+  margin: 4px 0 0;
+}
+.lesson .explain summary {
+  padding: 10px 0;
+  font-weight: 850;
+}
+.lesson .cta:not(.actions *) {
+  margin: 5px auto 10px;
+}
+.exercise #feedback {
+  scroll-margin-bottom: 12px;
+}
+#feedback .result {
+  border-radius: 19px;
+  text-align: left;
+  margin-top: 17px;
+  padding: 12px 16px;
+  color: #08543d;
+  background: #d8f6df;
+}
+#feedback .result.again {
+  background: #ffe5cf;
+  color: #77321b;
+}
+.result h2 {
+  display: flex;
+  align-items: center;
+  font-size: 21px;
+  gap: 6px;
+  line-height: 1.32;
+}
+.reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 16px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.result p {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+.answerLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 17px;
+  margin-top: 3px;
+  line-height: 1.28;
+}
+.answerLine span {
+  flex: 1;
+  min-width: 78px;
+}
+.answerLine b {
+  font-size: calc(26px * var(--scale));
+}
+.result .voice {
+  background: #ffffffbf;
+  color: inherit;
+  margin-left: auto;
+}
+.exercise #feedback > .plain {
+  margin: 7px 0;
+}
+.lesson[data-mode="write"] #parts,
+.lesson[data-mode="dictate"] input {
+  margin-top: 16px;
+}
+@media (min-width: 740px) and (min-height: 780px) {
+  .lesson {
+    padding-top: 32px;
+  }
+  .lessonTop {
+    margin-bottom: 25px;
+  }
+}
+@media (max-height: 670px) {
+  .lesson {
+    padding-block: 6px 12px;
+  }
+  .lessonTop {
+    margin-bottom: 6px;
+  }
+  .lesson > h1 {
+    margin-bottom: 10px;
+  }
+  .onAir {
+    min-height: clamp(144px, 46cqw, 196px);
+  }
+  .onAir:not(.wide, .medium) .nikud {
+    width: min(40%, 173px);
+    left: 6%;
+  }
+  .onAir .prompt {
+    min-height: 95px;
+    margin-block: 12px 16px;
+  }
+  .lesson .options {
+    margin-block: 13px 10px;
+  }
+  .lesson .options .option {
+    min-height: 55px;
+  }
+  #feedback .result {
+    margin-top: 14px;
+    padding-block: 9px;
+  }
+  .lesson .explain summary {
+    padding: 7px 0;
+  }
+}
+.onAir .nikud {
+  display: block;
+  min-height: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.onAir .nikud:focus-visible {
+  outline-offset: -5px;
+  border-radius: 20px;
+}
+.onAir .nikud:active {
+  transform: none;
+}
+.presenter {
+  position: absolute;
+  width: 44%;
+  left: 0;
+  bottom: -2%;
+  z-index: 1;
+}
+.presenter svg {
+  width: 100%;
+  display: block;
+}
+.presenter.eitan {
+  transform: scaleX(-1);
+}
+.presenter .line {
+  stroke: #221d40;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.presenter .fine {
+  stroke-width: 3.5;
+}
+.presenter .speakingMouth {
+  display: none;
+}
+.onAir.listening .smile,
+.listening[data-host="tamar"] #tamar .smile,
+.listening[data-host="eitan"] #eitan .smile {
+  display: none;
+}
+.onAir.listening .speakingMouth,
+.listening[data-host="tamar"] #tamar .speakingMouth,
+.listening[data-host="eitan"] #eitan .speakingMouth {
+  display: inline;
+}
+.onAir.listening .audioBtn {
+  background: #153599;
+}
+.onAir .prompt .audioBtn {
+  font-size: clamp(15px, 4cqw, 18px);
+}
+@media (max-height: 670px) {
+  .presenter {
+    width: min(39%, 172px);
+    left: 5%;
+  }
+  .lesson .option b {
+    line-height: 1.35;
+  }
+}
+@media (min-height: 750px) {
+  .exercise {
+    padding-top: clamp(22px, 5vh, 68px);
+  }
+  .exercise .lessonTop {
+    margin-bottom: clamp(20px, 4vh, 48px);
+  }
+  .exercise > h1 {
+    margin-bottom: 22px;
+  }
+  .exercise .options {
+    margin-block: 24px 20px;
+  }
+  .exercise .options .option {
+    min-height: 74px;
+  }
+}
+.lessonTop {
+  gap: 10px;
+}
+.lessonTop .stepMotion {
+  width: 44px;
+  min-height: 44px;
+  flex: none;
+  margin-right: -8px;
+  color: var(--ink);
+  border-radius: 50%;
+}
+.lessonTop .stepMotion .ico {
+  background: #fffefa;
+  padding: 5px;
+  border: 1.75px solid currentColor;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+.lessonTop .stepMotion[aria-pressed="false"] {
+  color: var(--blue);
+}
+.recorded {
+  padding-top: clamp(16px, 5vh, 60px);
+}
+.recorded .soft {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.creditsLine,
+.creditsLine span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.creditsLine {
+  gap: clamp(12px, 6cqw, 38px);
+  padding: 24px 0 30px;
+  font-weight: 900;
+  font-size: clamp(16px, 5cqw, 21px);
+}
+.creditsLine .ok {
+  background: #0d7954;
+  border-radius: 50%;
+  color: white;
+  padding: 3px;
+}
+.story #feedback .result {
+  margin: 16px 0 10px;
+}
+.story .result .answerLine {
+  margin: 0;
+}
+.story .result p {
+  font-weight: 800;
+}
+.story .option.wrong::after {
+  top: -5px;
+}
+.story .scene {
+  margin-bottom: 16px;
+}
+.story h1 {
+  font-size: clamp(22px, 6.6cqw, 30px);
+}
+.onAir.wide .questionMark {
+  left: 20%;
+  top: 6%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stepMotion,
+  #pause {
+    display: none;
+  }
+}
+
+/* Nikud stands on the ledge. Keep the bubble and letter entirely still. */
+.burst {
+  position: absolute;
+  inset: 0 52% 0 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.medium .burst {
+  right: 58%;
+}
+.wide .burst {
+  right: 68%;
+}
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 48%;
+  opacity: 0;
+}
+.questionMark {
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  left: 35%;
+  font-weight: 1000;
+  color: #ffe671;
+  font-size: clamp(28px, 10cqw, 52px);
+  line-height: 1;
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  transform: rotate(15deg);
+}
+.nBody {
+  transform-origin: 161px 351px;
+}
+.nHead {
+  transform-origin: 165px 235px;
+}
+.nLook {
+  transform-origin: 174px 170px;
+}
+.nBlink {
+  transform-origin: 179px 165px;
+}
+.nScarfEnd {
+  transform-origin: 105px 250px;
+}
+.nEar {
+  transform-origin: 88px 135px;
+}
+.nEarRight {
+  transform-origin: 236px 125px;
+}
+.nTail {
+  transform-origin: 92px 332px;
+}
+.nRaised {
+  transform-origin: 232px 327px;
+}
+.nShine {
+  transform-origin: 182px 165px;
+}
+.missTurn .nHead {
+  transform: rotate(10deg);
+}
+.listening .nHead {
+  transform: rotate(-8deg);
+}
+.bayFlag {
+  transform-origin: 24px 80px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nBody {
+    animation: nBreathe 2.85s ease-in-out infinite;
+  }
+  .nHead {
+    animation: nNotice 4.7s ease-in-out infinite;
+  }
+  .nEar {
+    animation: nFlick 3.1s 450ms ease-in-out infinite;
+  }
+  .nEarRight {
+    animation: nFlick 4.6s 1.4s ease-in-out infinite reverse;
+  }
+  .nBlink {
+    animation: nWink 3.8s linear infinite;
+  }
+  .nLook {
+    animation: nCheck 4.7s ease-in-out infinite;
+  }
+  .nTail {
+    animation: nTail 2.2s ease-in-out infinite alternate;
+  }
+  .nScarfEnd {
+    animation: nScarf 1.8s ease-in-out infinite alternate;
+  }
+  .bayFlag {
+    animation: nFlag 2.6s ease-in-out infinite alternate;
+  }
+  .bayYacht {
+    animation: nSail 17s linear infinite alternate;
+  }
+  .bayBirds {
+    animation: nBirds 10s ease-in-out infinite alternate;
+  }
+  .bayRipple {
+    animation: nWater 3.7s ease-in-out infinite alternate;
+  }
+  .wonTurn .nBody {
+    animation: nCheer 720ms ease-out both;
+  }
+  .wonTurn .nHead {
+    animation: nProud 740ms ease-out both;
+  }
+  .wonTurn .nRaised {
+    animation: nWave 1.25s ease-in-out both;
+  }
+  .wonTurn .nShine {
+    animation: nGleam 0.54s ease-in-out 2;
+  }
+  .missTurn .nHead {
+    animation: nTilt 0.62s cubic-bezier(0.16, 0.84, 0.35, 1) both;
+  }
+  .missTurn .nEarRight {
+    animation: nFlick 700ms ease-out;
+  }
+  .questionMark {
+    animation: nQuestion 0.42s ease-out;
+  }
+  .listening .nHead {
+    animation: nJam 0.58s ease-in-out infinite alternate;
+  }
+  .listening .nEar {
+    animation: nFlick 0.53s infinite;
+  }
+  .burst i {
+    animation: nSpark 820ms cubic-bezier(0.17, 0.71, 0.3, 1)
+      calc(var(--i) * 13ms) both;
+  }
+  .lessonTop progress::-webkit-progress-value {
+    transition: width 300ms ease-out;
+  }
+  .lesson .option:is(.right, .wrong)::after {
+    animation: nMark 0.23s ease-out;
+  }
+  .result .reward {
+    animation: nEarn 0.46s ease-out;
+  }
+  .still *,
+  .still *::before,
+  .still *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .still progress::-webkit-progress-value {
+    transition: none !important;
+  }
+}
+@keyframes nBreathe {
+  50% {
+    transform: translateY(-4px) scale(1.012, 1.012);
+  }
+}
+@keyframes nNotice {
+  0%,
+  40%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  15%,
+  28% {
+    transform: translate(1px, -5px) rotate(3deg);
+  }
+  65%,
+  82% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes nFlick {
+  0%,
+  28%,
+  100% {
+    transform: none;
+  }
+  9% {
+    transform: rotate(-16deg);
+  }
+  18% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes nWink {
+  0%,
+  24%,
+  30%,
+  87%,
+  92%,
+  100% {
+    transform: none;
+  }
+  26.5%,
+  89% {
+    transform: scaleY(0.055);
+  }
+}
+@keyframes nCheck {
+  0%,
+  46%,
+  85%,
+  100% {
+    transform: none;
+  }
+  62%,
+  76% {
+    transform: translate(-17px, 8px);
+  }
+}
+@keyframes nTail {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+@keyframes nScarf {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes nFlag {
+  to {
+    transform: skewY(-5deg) scaleX(0.9);
+  }
+}
+@keyframes nSail {
+  to {
+    transform: translateX(-315px);
+  }
+}
+@keyframes nBirds {
+  to {
+    transform: translate(74px, -24px);
+  }
+}
+@keyframes nWater {
+  to {
+    transform: translateX(48px);
+  }
+}
+@keyframes nCheer {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.05, 0.9);
+  }
+  43% {
+    transform: translateY(-24px) scale(0.99, 1.014);
+  }
+  65% {
+    transform: scale(1.04, 0.94);
+  }
+  84% {
+    transform: scale(0.99, 1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes nProud {
+  0% {
+    transform: none;
+  }
+  32% {
+    transform: rotate(-9deg);
+  }
+  63% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes nWave {
+  0%,
+  44%,
+  80%,
+  100% {
+    transform: none;
+  }
+  23%,
+  63% {
+    transform: rotate(-20deg);
+  }
+}
+@keyframes nGleam {
+  50% {
+    transform: scale(1.09);
+  }
+}
+@keyframes nTilt {
+  0% {
+    transform: none;
+  }
+  36% {
+    transform: rotate(-6deg);
+  }
+  77% {
+    transform: rotate(13deg);
+  }
+  100% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes nQuestion {
+  from {
+    transform: translateY(12px) rotate(-30deg) scale(0.2);
+  }
+}
+@keyframes nJam {
+  from {
+    transform: rotate(-7deg) translateY(-4px);
+  }
+  to {
+    transform: rotate(4deg) translateY(7px);
+  }
+}
+@keyframes nSpark {
+  0% {
+    transform: rotate(calc(var(--i) * 36deg)) translateY(-3cqw) scale(0.3);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--i) * 36deg)) translateY(-27cqw) rotate(115deg)
+      scale(0.72);
+    opacity: 0;
+  }
+}
+@keyframes nMark {
+  from {
+    transform: scale(0.25);
+  }
+}
+@keyframes nEarn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+.onAir.greeting .nRaised {
+  display: inline;
+}
+.onAir.greeting .nPaw {
+  display: none;
+}
+.presenter #tamar-head {
+  transform-origin: 236px 297px;
+}
+.presenter #tamar-hand {
+  transform-origin: 335px 377px;
+}
+.presenter #eitan-head {
+  transform-origin: 785px 304px;
+}
+.presenter .eyes,
+.speakingMouth > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .greeting .nRaised {
+    animation: nHello 1.28s ease-in-out;
+  }
+  .greeting .nHead {
+    animation: nHelloHead 1.25s ease-in-out;
+  }
+  .presenter .eyes {
+    animation: nWink 4.2s infinite;
+  }
+  .presenter #tamar-head,
+  .presenter #eitan-head {
+    animation: hostLook 4s ease-in-out infinite;
+  }
+  .presenter #tamar-hand {
+    animation: hostHand 3.5s ease-in-out infinite;
+  }
+  .listening .presenter #tamar-head,
+  .listening .presenter #eitan-head {
+    animation: hostTalk 0.47s ease-in-out infinite alternate;
+  }
+  .listening .speakingMouth > * {
+    animation: articulate 0.33s ease-in-out infinite alternate;
+  }
+  .wonTurn .presenter #tamar-hand {
+    animation: nHello 0.9s ease-out;
+  }
+  .wonTurn .presenter #eitan-head {
+    animation: hostTalk 0.32s ease-in-out 2 alternate;
+  }
+  .missTurn .presenter #eitan-head,
+  .missTurn .presenter #tamar-head {
+    animation: nTilt 0.55s both;
+  }
+}
+@keyframes nHello {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  55%,
+  85% {
+    transform: rotate(-25deg);
+  }
+  38%,
+  70% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes nHelloHead {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes hostLook {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  36%,
+  65% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes hostHand {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  15%,
+  39% {
+    transform: rotate(-13deg);
+  }
+  27% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes hostTalk {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(5deg) translateY(6px);
+  }
+}
+@keyframes articulate {
+  0%,
+  78% {
+    transform: scale(0.94, 0.58);
+  }
+  30%,
+  100% {
+    transform: scale(1, 1);
+  }
+  53% {
+    transform: scale(1.05, 0.34);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creditsLine .star {
+    animation: recordedStar 0.73s ease-out both;
+  }
+  .story .scene.listening #meter rect {
+    animation-name: peak;
+    animation-duration: 0.25s;
+  }
+  .story .scene.listening #ear {
+    animation: twitch 0.68s linear infinite;
+  }
+}
+@keyframes recordedStar {
+  0% {
+    transform: scale(0.6) rotate(-54deg);
+  }
+  52% {
+    transform: scale(1.38) rotate(22deg);
+  }
+  100% {
+    transform: none;
+  }
+}
 </style>
 </head>
 <body>
 <div id="app"><p class="loading">Загружаем Metalingo…</p></div>
 <div role="status" id="toast" hidden></div>
+<template id="bay"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="baySky" x2="0" y2="1"><stop stop-color="#87d6ff"/><stop offset=".63" stop-color="#ffe4ae"/><stop offset="1" stop-color="#ffac85"/></linearGradient>
+  <linearGradient id="bayWater" x2="0" y2="1"><stop stop-color="#40b8ce"/><stop offset="1" stop-color="#4476c3"/></linearGradient>
+  <g id="bayHouse" stroke="#675883" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffe2b7" d="M0 10h52v76H0z"/><path fill="#e79a89" d="M52 10l15-7v73L52 86z"/><path fill="#fff3cd" d="M0 10l16-7h51l-15 7Z"/><path stroke-width="7" stroke-dasharray="7 7" d="M9 24h38M9 40h38M9 56h38M9 72h38"/></g>
+  <path id="bayBird" d="M-15-5Q-4-7 0 1Q4-8 15-6" fill="none" stroke="#554978" stroke-width="3.3" stroke-linecap="round"/>
+  <g id="cypress" stroke="#345974" stroke-width="3"><path d="M0 0V-56"/><path fill="#34877b" d="M0-15Q-22-12-5-94Q0-117 6-84Q20-13 0-15Z"/></g>
+ </defs>
+ <path fill="url(#baySky)" d="M0 0H800V400H0Z"/>
+ <circle cx="123" cy="111" r="80" fill="#fff0b0"/>
+ <g fill="#fffbed" opacity=".9"><path d="M0 92Q20 78 39 85Q71 36 102 84Q137 77 146 99H0Z"/><path d="M527 62Q534 46 557 47Q575 11 601 35Q638 13 653 49Q684 48 689 62Z"/><path d="M680 154q9-22 44-18q22-42 55-17q11-20 35-20v55Z"/></g>
+ <g class="bayBirds"><use href="#bayBird" x="257" y="46"/><use href="#bayBird" transform="translate(294 67) scale(.8)"/><use href="#bayBird" transform="translate(213 62) scale(.66)"/></g>
+ <path fill="#8f9dc3" d="M0 177Q29 164 76 189L201 233L410 258L800 122V379H0Z"/>
+ <path fill="#797cb1" d="M0 193L209 262L559 230L718 195L800 163V380H0Z"/>
+ <g><use href="#bayHouse" transform="translate(-9 201) scale(.67)"/><use href="#bayHouse" transform="translate(33 221) scale(.5)"/><use href="#bayHouse" transform="translate(640 221) scale(.8)"/><use href="#bayHouse" transform="translate(691 200) scale(.85)"/><use href="#bayHouse" transform="translate(740 187) scale(1.05)"/></g>
+ <path d="M0 257H800V400H0Z" fill="url(#bayWater)"/>
+ <path stroke="#fff3cf" stroke-width="5" d="M0 258H800" opacity=".85"/>
+ <g class="bayRipple" stroke="#96e6eb" fill="none" stroke-width="4" stroke-linecap="round">
+  <path d="M-15 298H78m-49 14H94M221 319h106m-24 13h63M403 277h88m-66 16h26M518 341h146m38-64h93M41 350h75m198 28h118m107-81h60"/>
+  <path stroke="#ffedac" d="M226 301h79m-18 46h70m285-54h81m-98 17h37M90 328h118"/>
+ </g>
+ <g class="bayYacht" stroke="#394771" stroke-width="2.6" stroke-linejoin="round">
+  <path d="M539 346h77l-15 15h-47z" fill="#fff8d9"/>
+  <path d="M580 280v67" stroke-width="4"/>
+  <path d="M574 288l-29 48h29z" fill="#fff9df"/><path d="M586 301v36h22z" fill="#ff9967"/>
+  <path d="M528 362h92" stroke="#cbfbff" stroke-width="4"/>
+ </g>
+ <g><use href="#bayHouse" transform="translate(720 306) scale(1.32)"/><use href="#cypress" transform="translate(704 399) scale(.83)"/><use href="#cypress" transform="translate(766 408) scale(1.4)"/></g>
+ <g stroke="#373254" stroke-width="5" stroke-linejoin="round">
+  <path d="M24 314V38" stroke-width="7"/><circle fill="#ffc652" cx="24" cy="36" r="7"/>
+  <g class="bayFlag"><path d="M25 48c40-10 53 12 96 1v65c-43 11-56-11-96-1Z" fill="#fffef9"/>
+   <path d="M27 58c37-10 55 12 92 1m-92 44c37-10 55 12 92 1" stroke="#2055de" fill="none" stroke-width="7"/>
+   <path d="M73 67l12 21H61Zm0 28L61 74H85Z" fill="none" stroke="#2055de" stroke-width="3.6"/>
+  </g>
+ </g>
+ <path d="M0 381H800V400H0Z" fill="#eb885f" stroke="#403355" stroke-width="5"/>
+ <path stroke="#ffc98a" stroke-width="6" d="M0 387H800"/>
+</svg>
+</template>
+<template id="coachArt"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 364" role="img" aria-label="Кот Никуд в синих наушниках">
+ <style>
+ .nWin,.nOops,.nListen,.nRaised {display:none}
+ .wonTurn .nNormal,.wonTurn .nPaw,.missTurn .nNormal,.listening .nNormal,
+ .wonTurn.listening .nWin,.missTurn.listening .nOops {display:none}
+ .wonTurn .nWin,.wonTurn .nRaised,.missTurn .nOops,.listening .nListen {display:inline}
+ </style>
+ <defs>
+  <linearGradient id="furN" x2=".28" y2="1"><stop stop-color="#393453"/><stop offset="1" stop-color="#211e3b"/></linearGradient>
+  <linearGradient id="canN" x2=".3" y2="1"><stop stop-color="#63c6ff"/><stop offset=".45" stop-color="#3472ff"/><stop offset="1" stop-color="#1643ce"/></linearGradient>
+  <path id="starN" d="M0-24 7-8 25-7 11 5 16 23 0 13-16 23-11 5-25-7-7-8Z" fill="#ffca30" stroke="#38203d" stroke-width="4" stroke-linejoin="round"/>
+  <g id="pawN" stroke="#181932" stroke-width="6" stroke-linecap="round">
+    <path d="M-32 9C-38-27 21-40 31-4Q42 18 2 17Q-27 18-32 9Z" fill="url(#furN)"/>
+    <path d="M-14 11l2-10M3 11 5-1" stroke="#64587c" stroke-width="4"/>
+  </g>
+ </defs>
+ <ellipse cx="153" cy="352" rx="136" ry="12" fill="#613455" opacity=".23"/>
+ <g stroke="#191832" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <g class="nBody">
+   <path class="nTail" d="M124 325C-5 357 53 306 23 293C-7 277 2 352 72 351L134 344Z" fill="url(#furN)"/>
+   <path fill="url(#furN)" d="M68 348Q66 254 122 210H210Q252 248 248 347Z"/>
+   <path fill="#554a6d" stroke="none" d="M125 349Q148 284 205 297Q231 301 233 349Z"/>
+   <g class="nScarfEnd">
+    <path fill="#2253f3" d="M114 252Q59 226 18 260L45 268 27 289Q86 289 128 270Z"/>
+    <path stroke="#f8f6df" d="M55 251l14 28m1-32 13 27" stroke-width="5"/>
+   </g>
+   <path fill="#2450dc" d="M85 219Q148 187 238 218Q239 270 213 312Q140 300 82 254Z"/>
+   <path stroke="#f9f9e9" d="M113 260Q170 287 214 292M134 260Q171 274 218 280" stroke-width="6" fill="none"/>
+   <path d="M92 342q-2-26 15-46m113 1q14 15 11 42" fill="none"/>
+   <g class="nHead">
+    <path fill="none" stroke-width="29" d="M52 167C31 0 288-23 284 167"/>
+    <path fill="none" stroke-width="16" stroke="url(#canN)" d="M52 166C31 0 288-23 284 166"/>
+    <path fill="none" stroke-width="4" stroke="#9bdfff" d="M74 80Q125 8 213 44"/>
+    <g class="nEar">
+     <path fill="url(#furN)" d="M58 159 61 74Q64 53 79 65L146 115Z"/>
+     <path fill="#ff927f" stroke="none" d="M76 84 78 137 117 115Z"/>
+    </g>
+    <g class="nEarRight">
+     <path fill="url(#furN)" d="M191 104 252 54Q272 38 272 66L275 149Z"/>
+     <path fill="#ff927f" stroke="none" d="M258 72 224 105 258 122Z"/>
+    </g>
+    <path fill="url(#furN)" d="M50 184C48 114 98 82 169 85Q271 81 282 167C295 237 242 261 172 260Q41 265 50 184Z"/>
+    <path fill="#52496c" stroke="none" d="M87 128Q121 81 194 96Q130 100 87 128"/>
+    <path fill="#221f40" d="M262 145Q294 123 299 161L295 205Q292 233 264 224Z"/>
+    <path fill="url(#canN)" d="M280 140Q304 137 301 165L297 201Q295 222 275 219Z"/>
+    <g class="nFaces" stroke="none" fill="#fff9df">
+     <g class="nNormal">
+      <g class="nBlink">
+       <ellipse cx="141" cy="165" rx="38" ry="45"/>
+       <path d="M190 160 261 149C273 211 192 221 190 160Z"/>
+       <g class="nLook" fill="#191730">
+        <ellipse cx="154" cy="167" rx="10" ry="12"/><ellipse cx="237" cy="170" rx="9" ry="11"/>
+        <g fill="#fff"><circle cx="158" cy="163" r="3.2"/><circle cx="240" cy="166" r="3"/></g>
+       </g>
+      </g>
+      <path d="M179 222l25-3" stroke="#fff9df" stroke-width="6"/>
+     </g>
+     <g class="nListen"><path d="M114 180Q144 194 168 171m32-6q28 21 51-6" fill="none" stroke="#fff9df" stroke-width="8"/><ellipse cx="191" cy="219" rx="8" ry="11" fill="#ff987e"/></g>
+     <g class="nWin">
+       <ellipse cx="140" cy="163" rx="40" ry="44"/><ellipse cx="228" cy="159" rx="36" ry="41"/>
+       <g class="nShine"><use href="#starN" x="143" y="163"/><use href="#starN" x="230" y="158"/></g>
+       <path d="M163 212Q193 216 218 205Q198 282 163 212" fill="#fa767e" stroke="#191832" stroke-width="5"/>
+       <path d="M172 215l7 10 5-10M199 213l8 10 4-13"/>
+     </g>
+     <g class="nOops">
+       <ellipse cx="142" cy="162" rx="39" ry="45"/><ellipse cx="227" cy="164" rx="31" ry="32"/>
+       <g fill="#191730"><circle cx="158" cy="157" r="7"/><circle cx="239" cy="158" r="7"/></g>
+       <path d="M199 120q14 8 36 2" stroke="#fff9df" stroke-width="6" fill="none"/>
+       <ellipse cx="191" cy="220" rx="10" ry="12" stroke="#fff9df" stroke-width="5" fill="#191730"/>
+     </g>
+     <path d="M140 222l-29-4m32 14-22 4m111-21 26-9m-24 18 17 2" stroke="#fffbe7" fill="none" stroke-width="4"/>
+    </g>
+    <g transform="rotate(-8 69 189)">
+      <rect x="37" y="140" width="57" height="101" rx="25" fill="#1535a7"/>
+      <rect x="19" y="143" width="59" height="94" rx="27" fill="url(#canN)"/>
+      <path stroke="#94ebff" d="M31 179q0-20 15-23" fill="none" stroke-width="5"/>
+      <path d="M37 196v8m10-15v22m10-19v13" stroke="#fffae5" stroke-width="5"/>
+    </g>
+   </g>
+   <use href="#pawN" x="106" y="338"/>
+   <g class="nPaw">
+    <path d="M223 331Q248 338 262 309Q275 284 300 304Q304 345 259 351L219 351" fill="#26223f"/>
+    <use href="#pawN" x="243" y="337"/>
+   </g>
+   <g class="nRaised">
+    <path d="M221 319Q250 291 255 266C263 236 300 248 296 279Q289 329 241 346" fill="#2c2846"/>
+    <g transform="translate(280 264) rotate(17)">
+      <path fill="url(#furN)" d="M-25 16C-46-21-19-24-15-19C-11-40 8-36 11-27Q29-34 34-15Q40 21 10 31Q-8 37-25 16Z"/>
+      <g fill="#ffab98" stroke="none">
+       <path d="M-11 10Q-3-7 9 2Q25 10 14 17Q-18 25-11 10"/>
+       <circle cx="-19" cy="-6" r="5"/><circle cx="-3" cy="-17" r="6"/><circle cx="18" cy="-13" r="5"/>
+      </g>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>
+</template>
 <template id="market"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 286" role="img" aria-label="Никуд держит апельсин на голове на рынке Махане-Иегуда">
 <defs>
  <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#ffac79"/><stop offset="1" stop-color="#ffe4a0"/></linearGradient>
@@ -1133,6 +2341,7 @@ label select {
  <g id="block"><path fill="#f3a277" d="M0 0H43V75H0z"/><path fill="#84587a" d="M43 0H62V75H43z"/><path stroke="#b86970" stroke-width="5" stroke-dasharray="6 6" d="M7 11H39M7 24H39M7 37H39M7 50H39"/></g>
 </defs>
 <style>
+.speakingMouth{display:none}
 .line{stroke:#221d40;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .fine{stroke-width:3.5}
 .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
@@ -1199,7 +2408,12 @@ label select {
    <path d="M222 212q19 1 21-7l-4 14q-12 2-17-7" />
   </g>
   <g class="fine" fill="none"><path d="M277 215l9 15-10 3"/><path stroke="#b94d42" stroke-width="5" stroke-dasharray=".1 9" d="M217 241l26-4M304 231l18-3"/></g>
-  <path fill="#fff9de" class="fine" d="M248 255Q269 259 297 245Q288 281 259 268Z"/>
+  <path fill="#fff9de" class="fine smile" d="M248 255Q269 259 297 245Q288 281 259 268Z"/>
+  <g class="speakingMouth" transform="translate(273 258) rotate(-7)">
+   <ellipse rx="17" ry="15" fill="#572037" stroke-width="4"/>
+   <path d="M-12 5Q-4-1 1 4Q6 1 12 6Q0 19-12 5" fill="#ff8484" stroke="none"/>
+   <path d="M-12-7Q0-18 12-7Q2 0-12-7" fill="#fff9de" stroke="none"/>
+  </g>
  </g>
  <g id="tamar-hand" fill="#ff9d71">
   <path d="M303 388L313 335Q314 312 326 311L316 277C313 261 328 258 334 272L347 300L357 265C361 251 378 256 374 273L367 306Q381 300 383 319Q397 324 388 342L361 383L347 412Z"/>
@@ -1228,7 +2442,12 @@ label select {
   <path fill="#32203a" d="M689 169Q656 159 671 129Q646 95 690 89Q683 55 720 62Q739 27 768 57Q810 26 823 66Q870 53 867 98Q907 114 880 147Q905 178 853 219Q831 207 832 236L815 240L816 178Q790 177 790 148Q767 171 746 152Q729 180 707 159Z"/>
   <path fill="none" stroke="#764056" stroke-width="9" d="M686 117q1-25 23-19-4-25 22-18 10-19 27-9M810 90q14-17 32-1"/>
   <path fill="#32203a" d="M679 248Q691 266 714 254Q755 239 771 260Q806 255 816 218L824 231Q815 311 752 319Q695 319 679 281Z"/>
-  <path fill="#fff5ce" class="fine" d="M712 274Q742 283 765 268Q751 304 721 288Z"/>
+  <path fill="#fff5ce" class="fine smile" d="M712 274Q742 283 765 268Q751 304 721 288Z"/>
+  <g class="speakingMouth" transform="translate(738 282) rotate(-7)">
+   <ellipse rx="17" ry="15" fill="#572037" stroke-width="4"/>
+   <path d="M-12 5Q-4-1 1 4Q6 1 12 6Q0 19-12 5" fill="#ff8484" stroke="none"/>
+   <path d="M-12-7Q0-18 12-7Q2 0-12-7" fill="#fff9de" stroke="none"/>
+  </g>
   <path fill="none" class="fine" d="M855 224Q848 219 845 234M722 218L708 237L723 243"/>
   <path fill="none" d="M679 187q14-12 25-6M744 179q15-9 31 2"/>
   <g class="eyes" fill="#221d40" stroke="none"><ellipse cx="691" cy="214" rx="7" ry="12"/><ellipse cx="753" cy="211" rx="8" ry="13"/></g>
@@ -2026,6 +3245,7 @@ async function restore(file) {
   }
 }
 function stopAudio() {
+  $(".listening")?.classList.remove("listening");
   playToken++;
   if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
   if (activeAudio) {
@@ -2036,18 +3256,22 @@ function stopAudio() {
     .querySelectorAll(".playing")
     .forEach((el) => el.classList.remove("playing"));
 }
+function lowerVoice() {
+  return (
+    profile.voice === "low" ||
+    (profile.voice === "alternate" && profile.progress.step % 2 === 1)
+  );
+}
 function say(id, low = null, sequence = [id], groups = null) {
   if (!profile.sound) {
     notify("Звук выключен в профиле.");
     return;
   }
   stopAudio();
+  $(".onAir, .story .scene")?.classList.add("listening");
   const token = playToken,
     queue = groups ? [...groups] : sequence.flatMap((i) => book.items[i].clips);
-  const male =
-    low ??
-    (profile.voice === "low" ||
-      (profile.voice === "alternate" && profile.progress.step % 2 === 1));
+  const male = low ?? lowerVoice();
   const speaker = $('[data-say="' + id + '"]');
   if (!groups) speaker?.classList.add("playing");
   const play = () => {
@@ -2207,6 +3431,12 @@ function routeStop(c, i) {
   <span><strong>${c.title}</strong>${!locked && !complete ? `<small>${count} из ${c.target}</small>` : ""}</span>
   ${locked ? "" : icon("right", 19)}</button>`;
 }
+function place(chapter) {
+  const opening = book.items[chapter.start].id;
+  if (["where", "clockone", "sixhalf"].includes(opening)) return "lera";
+  if (["shekel", "tomato", "howmuch"].includes(opening)) return "market";
+  return "studio";
+}
 function home() {
   const { unlocked, levels } = snapshot;
   const s = profile.session;
@@ -2221,8 +3451,8 @@ function home() {
   ];
   return `<main class="wrap layout">
   <div>
-   <section class="hero"><div class="scene">${$("#studio").innerHTML}
-   <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
+   <section class="hero"><div class="scene">${$("#" + place(book.chapters[active])).innerHTML}
+   <button id="pause" aria-label="Анимация" aria-pressed="${profile.motion}" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
    <div class="heroBody"><h1>${name}</h1>
    ${button((s ? "Продолжить" : "Начать") + icon("arrow"), "start")}</div></section>
    ${goal()}
@@ -2572,7 +3802,7 @@ const scenes = [
     names: ["sixhalf", "sevenhalf", "eighthalf", "ninehalf"],
     follow: ["sixquarter", "sevenquarter", "eightquarter", "toeight"],
     line: "Во сколько Лера ждёт звонка?",
-    next: "А когда она выйдет на связь в другой день?",
+    next: "Во сколько перезвонить завтра?",
     art: "lera",
     end: "Записано! Лера в эфире.",
   },
@@ -2649,7 +3879,7 @@ function story() {
   const at = Math.floor(Math.random() * ids.length);
   choiceIds.splice(at, 0, trackId);
   root.innerHTML = `<main class="lesson story">
- <div class="scene">${$("#" + (script.art || "studio")).innerHTML}</div>
+ <div class="scene" data-host="${script.male ? "eitan" : "tamar"}">${$("#" + (script.art || "studio")).innerHTML}</div>
  
  <h1>${script.title}</h1><p>${storyTurn ? script.next || "А теперь вторая запись." : script.line}</p>
  ${button(icon("speaker") + " Слушать", "track", "audioBtn")}
@@ -2662,6 +3892,7 @@ function chooseTrack(n) {
   if (graded) return;
   const e = book.items[trackId],
     ok = n === trackId;
+  stopAudio();
   $(".scene").className = "scene " + (ok ? "good" : "retry");
   if (!hinted) {
     const answer = { id: trackId, mode: "listen", choice: n, hint: false };
@@ -2679,14 +3910,16 @@ function chooseTrack(n) {
       if (el.dataset.do === "pick:" + n) el.classList.add("right");
     });
     $("#feedback").innerHTML =
-      `<p>${he(e.he)} · ${e.tr} · ${e.ru}</p>` +
-      (storyTurn ? script.end : button("Дальше " + icon("arrow"), "second"));
+      `<div class="result yes"><div class="answerLine">${he(e.he)}<span>${e.tr} · ${e.ru}</span>${voice(trackId)}</div>
+      ${storyTurn ? `<p>${script.end}</p>` : ""}</div>` +
+      (storyTurn ? "" : button("Дальше " + icon("arrow"), "second"));
   } else {
     hinted = true;
     const wrong = $('[data-do="pick:' + n + '"]');
     wrong.classList.add("wrong");
     wrong.disabled = true;
-    $("#feedback").innerHTML = `<p>Ещё дубль! ${he(e.he)} · ${e.tr}</p>`;
+    $("#feedback").innerHTML =
+      `<div class="result again">Ещё дубль! ${he(e.he)} · ${e.tr}</div>`;
   }
 }
 
@@ -2785,6 +4018,32 @@ function readAlong(i) {
       )
       .join("")}</div></div>`;
 }
+// Use the original jointed cast in the lesson, without rendering the entire studio.
+function presenter(male) {
+  const studio = $("#studio").content;
+  const name = male ? "Эйтан" : "Тамар";
+  const box = male ? "639 6 400 444" : "0 6 400 444";
+  const actor = studio.querySelector(male ? "#eitan" : "#tamar");
+  return `<div class="presenter ${male ? "eitan" : "tamar"}">
+    <svg role="img" aria-label="${name}" viewBox="${box}">
+      ${actor.outerHTML}
+    </svg>
+  </div>`;
+}
+function stage(content, size = "", spoken = false) {
+  return `<div class="onAir ${size}">
+    <div class="bay">${$("#bay").innerHTML}</div>
+    ${spoken ? presenter(lowerVoice()) : `<button type="button" class="nikud" data-do="wave" aria-label="Помахать Никуду">${$("#coachArt").innerHTML}</button>`}
+    <div class="prompt">${content}</div>
+  </div>`;
+}
+function stageSize(text) {
+  return glyphs(text).length >= 4 || text.includes(" ")
+    ? "wide"
+    : glyphs(text).length >= 2
+      ? "medium"
+      : "";
+}
 function intro(i) {
   const e = book.items[i],
     ch = book.chapters[e.chapter];
@@ -2804,7 +4063,7 @@ function intro(i) {
   if (phoneme) {
     const [label, clip] = phoneme;
     return `<section class="study">
-      <div class="character">${displayWord(e.he)}</div>
+      ${stage(displayWord(e.he))}
       <div class="readout"><h1>${e.ru}</h1>${voice(i)}</div>
       <button class="partsSwitch phoneme" data-do="segment:${i}" data-sound="${clip}" ${profile.sound ? "" : "disabled"}>
       ${icon("speaker", 20)} Звук «${label}»</button>
@@ -2812,8 +4071,8 @@ function intro(i) {
     </section>${detail(e)}`;
   }
   return `<section class="study">
-    <div class="character">${displayWord(e.he)}${voice(i)}</div>
-    <div class="readout">${visual(e)}<h1>${e.ru}</h1></div>
+    ${stage(displayWord(e.he), stageSize(e.he))}
+    <div class="readout">${visual(e)}<h1>${e.ru}</h1>${voice(i)}</div>
     ${cue ? `<p class="cue">${cue}</p>` : e.tr.toLowerCase() === e.ru.toLowerCase() ? "" : `<strong class="pron">${e.tr}</strong>`}
     ${readAlong(i)}
   </section>${detail(e)}`;
@@ -2829,7 +4088,7 @@ function turn() {
   const i = task.id,
     e = book.items[i],
     m = task.mode;
-  const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
+  const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b><button type="button" class="stepMotion" aria-label="Анимация" aria-pressed="${profile.motion}" data-do="motion">${icon(profile.motion ? "pause" : "play", 17)}</button></div>`;
   const title = {
     blend: "Прочитай слог",
     contrast: "Выбери верный вариант",
@@ -2865,8 +4124,19 @@ function turn() {
               : m === "read"
                 ? displayWord(e.he)
                 : visual(e) || e.ru;
-    body = `<h1>${title[m]}</h1>
-   <div class="prompt">${prompt}</div>`;
+    const size =
+      m === "agree"
+        ? "wide"
+        : m === "read" || m === "plain"
+          ? stageSize(m === "plain" ? e.plain : e.he)
+          : m === "blend"
+            ? stageSize(task.blend.he)
+            : ["listen", "dictate"].includes(m) || canPicture(e)
+              ? ""
+              : e.ru.length > 7
+                ? "wide"
+                : "";
+    body = `<h1>${title[m]}</h1>${stage(prompt, size, ["listen", "dictate"].includes(m))}`;
     if (m === "dictate") {
       const known = new Set(
         snapshot.progress.seen.flatMap((i) => [...book.items[i].plain]),
@@ -2899,16 +4169,20 @@ function turn() {
               ? task.blend.labels[j]
               : ["read", "plain"].includes(m)
                 ? visual(y) || y.ru
-                : he(y.he, y.he.length > 10 ? "phrase" : ""),
+                : displayWord(y.he),
             "answer:" + j,
-            "option",
+            ["read", "plain"].includes(m) &&
+              !canPicture(y) &&
+              y.ru.split(" ").some((word) => word.length > 10)
+              ? "option longChoice"
+              : "option",
           );
         })
         .join("")}</div>`;
     }
     body += `<div id="feedback" aria-live="polite">${button(icon("light") + " Подсказка", "hint", "plain")}</div>`;
   }
-  root.innerHTML = `<main class="lesson">${top}${body}</main>`;
+  root.innerHTML = `<main class="lesson exercise" data-mode="${m}">${top}${body}</main>`;
   window.scrollTo(0, 0);
 }
 function compose() {
@@ -2964,26 +4238,51 @@ function grade(choice) {
       if (el.dataset.do === "answer:" + id) el.classList.add("right");
       else if (el.dataset.do === "answer:" + choice) el.classList.add("wrong");
     });
+  stopAudio();
+  const scene = $(".onAir");
+  scene.classList.add(passed ? "wonTurn" : "missTurn");
+  if (passed) {
+    scene.insertAdjacentHTML(
+      "beforeend",
+      `<div class="burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}">${icon("star", i % 2 ? 17 : 23)}</i>`).join("")}</div>`,
+    );
+  } else {
+    scene.insertAdjacentHTML(
+      "beforeend",
+      '<span class="questionMark" aria-hidden="true">?</span>',
+    );
+  }
+  const progress = $(".lessonTop progress");
+  progress.value = s.count;
+  $(".lessonTop b").textContent = `${s.count} / ${profile.goal}`;
   if (mode === "agree") $(".gap").innerHTML = he(e.he);
-  const resultText = passed ? "Верно! +" + points + " XP" : "Разберём вместе";
+  const resultText = passed
+    ? `${icon("ok")} Верно! <span class="reward">${icon("star", 18)} +${points} XP</span>`
+    : "Верный ответ";
+  const nextButton = button("Дальше " + icon("arrow"), "next");
   if (task.blend) {
     const { he: syllable, labels, audio, clue } = task.blend;
     $("#feedback").innerHTML =
       `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2>
        <p>${he(syllable.normalize("NFC"))} · ${labels[id]}
        <button class="voice phoneme" aria-label="Прослушать слог" data-do="segment:${id}" data-sound="${audio}" ${profile.sound ? "" : "disabled"}>${icon("speaker", 24)}</button></p>
-       ${passed && !hinted ? "" : `<p>${clue}</p>`}</div>${button("Дальше " + icon("arrow"), "next")}`;
+       ${passed && !hinted ? "" : `<p>${clue}</p>`}</div>${nextButton}`;
     $("#feedback").scrollIntoView({ block: "nearest" });
     return;
   }
   const compare =
     mode === "dictate"
       ? `<p>Без огласовок — ${he(e.plain)}</p>`
-      : !passed && choice != null
+      : !passed && choice != null && book.chapters[e.chapter].kind !== "Буквы"
         ? `<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`
         : "";
-  $("#feedback").innerHTML =
-    `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2><p>${he(e.he)} · ${e.tr} · ${e.ru} ${voice(id)}</p>${compare}${task.context ? `<p>${task.context.clue}</p>` : passed ? "" : `<p>${e.note.split(". ")[0]}</p>`}</div>${detail(e)}${button("Дальше " + icon("arrow"), "next")}`;
+  const meaning =
+    e.tr.toLowerCase() === e.ru.toLowerCase() ? e.ru : `${e.tr} · ${e.ru}`;
+  const clue = task.context?.clue || e.note.split(". ")[0];
+  $("#feedback").innerHTML = `<div class="result ${passed ? "yes" : "again"}">
+      <h2>${resultText}</h2><div class="answerLine">${he(e.he)}<span>${meaning}</span>${voice(id)}</div>
+      ${compare}${passed ? "" : `<p>${clue}</p>`}
+    </div>${detail(e)}${nextButton}`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }
 function finish() {
@@ -2991,9 +4290,18 @@ function finish() {
   profile.session = null;
   task = null;
   persist();
+  refresh();
   const unlockedStory = [...scenes].reverse().find(available);
-  root.innerHTML = `<main class="lesson"><div class="scene good">${$("#studio").innerHTML}</div>
- <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>${s.score} из ${s.count} верно · +${s.points} XP</p>
+  root.innerHTML = `<main class="lesson recorded"><div class="scene good">${$("#studio").innerHTML}</div>
+ <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1>
+ ${
+   s.count
+     ? `<div class="creditsLine">
+ <span>${icon("ok", 24)} ${s.score} из ${s.count} верно</span>
+ <span>${icon("star", 23)} +${s.points} XP</span></div>`
+     : ""
+ }
+ ${snapshot.mistakes ? button(icon("replay", 20) + " К ошибкам · " + snapshot.mistakes, "train:errors", "soft") : ""}
  ${unlockedStory && profile.sound ? button(icon("wave") + " " + unlockedStory.title, "story:" + scenes.indexOf(unlockedStory), "soft") : ""}${button("К маршруту", "home")} ${button("Ещё одно занятие", "start", "plain")}</main>`;
   window.scrollTo(0, 0);
 }
@@ -3001,7 +4309,13 @@ root.addEventListener("click", (ev) => {
   const el = ev.target.closest("button");
   if (!el || el.disabled) return;
   if (el.dataset.say !== undefined) {
-    if (graded && task?.mode === "agree" && +el.dataset.say === task.id) {
+    if (storyMode) {
+      say(+el.dataset.say, !!script.male);
+    } else if (
+      graded &&
+      task?.mode === "agree" &&
+      +el.dataset.say === task.id
+    ) {
       say(task.id, null, [task.context.subject, task.id, task.context.object]);
     } else say(+el.dataset.say);
     return;
@@ -3025,10 +4339,18 @@ root.addEventListener("click", (ev) => {
       return start("auto", n === snapshot.unlocked ? null : n);
     case "train":
       return start(arg);
+    case "wave": {
+      const scene = el.closest(".onAir");
+      if (scene.classList.contains("greeting")) return;
+      scene.classList.add("greeting");
+      setTimeout(() => scene.classList.remove("greeting"), 1320);
+      break;
+    }
     case "motion":
       profile.motion = !profile.motion;
       persist();
       refresh();
+      el.setAttribute("aria-pressed", String(profile.motion));
       el.innerHTML = icon(profile.motion ? "pause" : "play", 19);
       break;
     case "filter":
@@ -3064,7 +4386,8 @@ root.addEventListener("click", (ev) => {
       break;
     case "listen":
       heard = true;
-      say(task.id);
+      // Keep replays in the same voice even after grading advances the step.
+      say(task.id, !!$(".onAir .eitan"));
       break;
     case "hint": {
       hinted = true;
@@ -3143,7 +4466,10 @@ root.addEventListener("change", (ev) => {
   const el = ev.target;
   if (el.id === "verbRoot" || el.id === "verbSubject") {
     stopAudio();
-    $("#timeline").innerHTML=timeline($("#verbRoot").value,$("#verbSubject").value);
+    $("#timeline").innerHTML = timeline(
+      $("#verbRoot").value,
+      $("#verbSubject").value,
+    );
     return;
   }
   if (el.id === "file") return restore(el.files[0]);
