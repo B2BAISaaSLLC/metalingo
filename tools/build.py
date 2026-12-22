@@ -34,5 +34,5 @@ for f in files[1:]:
     (dist/f).write_bytes((Path("web")/f).read_bytes())
 sw=Path("web/sw.js").read_text()
 digest=hashlib.sha256(sw.encode()+b"".join((dist/f).read_bytes() for f in files)).hexdigest()[:16]
-(dist/"sw.js").write_text(sw.replace("__HASH__",digest).replace("__FILES__",json.dumps(["./"]+files)))
+(dist/"sw.js").write_text(sw.replace("__HASH__",digest).replace("__FILES__",json.dumps(files)))
 print(f"dist/ {digest}, {len(page.encode()):,} bytes")

@@ -23,7 +23,16 @@ with sync_playwright() as pw:
     page.goto(f"http://127.0.0.1:{server.server_port}")
     page.wait_for_selector('.hero')
     page.wait_for_function('navigator.serviceWorker.controller !== null')
+    stored=page.evaluate("""async () => {
+      const cache = await caches.open((await caches.keys()).find(key=>key.startsWith('metalingo-')));
+      return (await cache.keys()).map(req=>new URL(req.url).pathname);
+    }""")
+    assert '/index.html' in stored and '/' not in stored, stored
     ctx.set_offline(True)
+    page.goto(f"http://127.0.0.1:{server.server_port}/index.html?from=app")
+    page.wait_for_selector('.hero')
+    page.goto(f"http://127.0.0.1:{server.server_port}/?from=shortcut")
+    page.wait_for_selector('.hero')
     page.reload()
     click("start")
     assert page.locator('.big').inner_text()=='מ'

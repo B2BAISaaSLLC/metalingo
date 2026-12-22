@@ -29,8 +29,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(version);
+      // Both launch URLs serve the same self-contained course.
+      const url = new URL(event.request.url);
+      url.search = "";
+      if (url.href === self.registration.scope) url.pathname += "index.html";
       return (
-        (await cache.match(event.request, { ignoreSearch: true })) ||
+        (await cache.match(url.href)) ||
         fetch(event.request)
       );
     })(),
