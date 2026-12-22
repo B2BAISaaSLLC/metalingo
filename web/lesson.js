@@ -37,6 +37,7 @@ function start(mode = "auto", focus = null, resume = false) {
     if (!engine(profile, s).task) {
       notify(
         {
+          blend: "Сначала освой первые две огласовки.",
           contrast: "Сначала изучи пару похожих букв.",
           agree: "Сначала изучи глаголы и местоимения.",
           due: "На сегодня всё повторено.",
@@ -138,6 +139,7 @@ function turn() {
     m = task.mode;
   const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
   const title = {
+    blend: "Прочитай слог",
     contrast: "Выбери верный вариант",
     agree: "Какая форма подходит?",
     dictate: "Напиши без огласовок",
@@ -160,15 +162,17 @@ function turn() {
     body = intro(i) + button("Дальше " + icon("arrow"), "learn");
   else {
     const prompt =
-      m === "agree"
-        ? `<div class="sentence" dir="rtl">${he(book.items[task.context.subject].he)} <span class="gap">…</span> ${he(book.items[task.context.object].he)}</div>`
-        : m === "plain"
-          ? displayWord(e.plain)
-          : ["listen", "dictate"].includes(m)
-            ? button(icon("speaker", 34) + " Слушать", "listen", "audioBtn")
-            : m === "read"
-              ? displayWord(e.he)
-              : visual(e) || e.ru;
+      m === "blend"
+        ? displayWord(task.blend.he.normalize("NFC"))
+        : m === "agree"
+          ? `<div class="sentence" dir="rtl">${he(book.items[task.context.subject].he)} <span class="gap">…</span> ${he(book.items[task.context.object].he)}</div>`
+          : m === "plain"
+            ? displayWord(e.plain)
+            : ["listen", "dictate"].includes(m)
+              ? button(icon("speaker", 34) + " Слушать", "listen", "audioBtn")
+              : m === "read"
+                ? displayWord(e.he)
+                : visual(e) || e.ru;
     body = `<h1>${title[m]}</h1>
    <div class="prompt">${prompt}</div>`;
     if (m === "dictate") {
@@ -199,9 +203,11 @@ function turn() {
         .map((j) => {
           const y = book.items[j];
           return button(
-            ["read", "plain"].includes(m)
-              ? visual(y) || y.ru
-              : he(y.he, y.he.length > 10 ? "phrase" : ""),
+            task.blend
+              ? task.blend.labels[j]
+              : ["read", "plain"].includes(m)
+                ? visual(y) || y.ru
+                : he(y.he, y.he.length > 10 ? "phrase" : ""),
             "answer:" + j,
             "option",
           );
@@ -268,6 +274,16 @@ function grade(choice) {
     });
   if (mode === "agree") $(".gap").innerHTML = he(e.he);
   const resultText = passed ? "Верно! +" + points + " XP" : "Разберём вместе";
+  if (task.blend) {
+    const { he: syllable, labels, audio, clue } = task.blend;
+    $("#feedback").innerHTML =
+      `<div class="result ${passed ? "yes" : "again"}"><h2>${resultText}</h2>
+       <p>${he(syllable.normalize("NFC"))} · ${labels[id]}
+       <button class="voice phoneme" aria-label="Прослушать слог" data-do="segment:${id}" data-sound="${audio}" ${profile.sound ? "" : "disabled"}>${icon("speaker", 24)}</button></p>
+       ${passed && !hinted ? "" : `<p>${clue}</p>`}</div>${button("Дальше " + icon("arrow"), "next")}`;
+    $("#feedback").scrollIntoView({ block: "nearest" });
+    return;
+  }
   const compare =
     mode === "dictate"
       ? `<p>Без огласовок — ${he(e.plain)}</p>`
@@ -360,6 +376,11 @@ root.addEventListener("click", (ev) => {
       break;
     case "hint": {
       hinted = true;
+      if (task.blend) {
+        $("#feedback").innerHTML =
+          `<p>${task.blend.clue} · <strong>${task.blend.labels[task.id]}</strong></p>`;
+        break;
+      }
       const e = book.items[task.id];
       $("#feedback").innerHTML =
         `<p>${he(task.mode === "dictate" ? e.plain : e.he)} · ${e.tr} · ${e.ru}.</p>${task.context ? `<p>${task.context.clue}</p>` : ""}`;

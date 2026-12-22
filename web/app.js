@@ -160,6 +160,7 @@ function practice() {
    ["due", "replay", "Пора повторить", snapshot.due],
    ["errors", "target", "Мои ошибки", snapshot.mistakes],
    ["read", "book", "Чтение"],
+   ["blend", "wave", "Слоги"],
    ["contrast", "target", "Похожие знаки"],
    ["agree", "edit", "Формы глагола"],
    ["reverse", "back", "С русского на иврит"],

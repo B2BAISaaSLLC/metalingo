@@ -80,6 +80,7 @@ function valid(raw) {
         "dictate",
         "plain",
         "agree",
+        "blend",
         "contrast",
       ].includes(a.session.mode) ||
         !uint(a.session.count) ||

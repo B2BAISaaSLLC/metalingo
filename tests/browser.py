@@ -115,10 +115,19 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width":320,"height":780})
     page.locator('#file').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
     page.wait_for_selector(".hero")
-    for mode in ['dictate','plain','write','contrast','agree']:
+    for mode in ['dictate','plain','write','contrast','agree','blend']:
         click('practice')
         click('train:'+mode)
         fit()
+        if mode=='blend':
+            assert page.locator('.option').count()==4
+            click('hint')
+            answer=page.locator('#feedback strong').inner_text()
+            page.locator('.option').filter(has_text=answer).click()
+            page.wait_for_selector('.yes')
+            page.locator('.yes .phoneme').click()
+            assert 'playing' in page.locator('.yes .phoneme').get_attribute('class')
+            assert page.locator('.prompt b').inner_text()==page.locator('.yes b').inner_text()
         if mode in ('contrast','agree'):
             assert page.locator('.option').count()==2
             click('hint')
