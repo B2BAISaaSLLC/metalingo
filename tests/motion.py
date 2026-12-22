@@ -36,6 +36,13 @@ with sync_playwright() as pw:
     click('start')
     assert page.locator('.nikud svg').count()==1
     assert animation('.nHead')=='nNotice'
+    click("motion")
+    assert page.locator(".stepMotion").get_attribute("aria-pressed")=="false"
+    assert animation('.nHead')=='none'
+    assert animation('.bayFlag')=='none'
+    click("motion")
+    assert animation('.nHead')=='nNotice'
+    assert page.locator(".prompt").inner_text()=="מ"
     click("wave")
     assert animation('.nRaised')=='nHello'
     click('learn')
