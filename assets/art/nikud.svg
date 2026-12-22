@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 364" role="img" aria-label="Кот Никуд в синих наушниках">
+ <defs>
+  <linearGradient id="furN" x2=".28" y2="1"><stop stop-color="#393453"/><stop offset="1" stop-color="#211e3b"/></linearGradient>
+  <linearGradient id="canN" x2=".3" y2="1"><stop stop-color="#63c6ff"/><stop offset=".45" stop-color="#3472ff"/><stop offset="1" stop-color="#1643ce"/></linearGradient>
+  <path id="starN" d="M0-24 7-8 25-7 11 5 16 23 0 13-16 23-11 5-25-7-7-8Z" fill="#ffca30" stroke="#38203d" stroke-width="4" stroke-linejoin="round"/>
+  <g id="pawN" stroke="#181932" stroke-width="6" stroke-linecap="round">
+    <path d="M-32 9C-38-27 21-40 31-4Q42 18 2 17Q-27 18-32 9Z" fill="url(#furN)"/>
+    <path d="M-14 11l2-10M3 11 5-1" stroke="#64587c" stroke-width="4"/>
+  </g>
+ </defs>
+ <ellipse cx="153" cy="352" rx="136" ry="12" fill="#613455" opacity=".23"/>
+ <g stroke="#191832" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <g class="nBody">
+   <path class="nTail" d="M124 325C-5 357 53 306 23 293C-7 277 2 352 72 351L134 344Z" fill="url(#furN)"/>
+   <path fill="url(#furN)" d="M68 348Q66 254 122 210H210Q252 248 248 347Z"/>
+   <path fill="#554a6d" stroke="none" d="M125 349Q148 284 205 297Q231 301 233 349Z"/>
+   <g class="nScarfEnd">
+    <path fill="#2253f3" d="M114 252Q59 226 18 260L45 268 27 289Q86 289 128 270Z"/>
+    <path stroke="#f8f6df" d="M55 251l14 28m1-32 13 27" stroke-width="5"/>
+   </g>
+   <path fill="#2450dc" d="M85 219Q148 187 238 218Q239 270 213 312Q140 300 82 254Z"/>
+   <path stroke="#f9f9e9" d="M113 260Q170 287 214 292M134 260Q171 274 218 280" stroke-width="6" fill="none"/>
+   <path d="M92 342q-2-26 15-46m113 1q14 15 11 42" fill="none"/>
+   <g class="nHead">
+    <path fill="none" stroke-width="29" d="M52 167C31 0 288-23 284 167"/>
+    <path fill="none" stroke-width="16" stroke="url(#canN)" d="M52 166C31 0 288-23 284 166"/>
+    <path fill="none" stroke-width="4" stroke="#9bdfff" d="M74 80Q125 8 213 44"/>
+    <g class="nEar">
+     <path fill="url(#furN)" d="M58 159 61 74Q64 53 79 65L146 115Z"/>
+     <path fill="#ff927f" stroke="none" d="M76 84 78 137 117 115Z"/>
+    </g>
+    <g class="nEarRight">
+     <path fill="url(#furN)" d="M191 104 252 54Q272 38 272 66L275 149Z"/>
+     <path fill="#ff927f" stroke="none" d="M258 72 224 105 258 122Z"/>
+    </g>
+    <path fill="url(#furN)" d="M50 184C48 114 98 82 169 85Q271 81 282 167C295 237 242 261 172 260Q41 265 50 184Z"/>
+    <path fill="#52496c" stroke="none" d="M87 128Q121 81 194 96Q130 100 87 128"/>
+    <path fill="#221f40" d="M262 145Q294 123 299 161L295 205Q292 233 264 224Z"/>
+    <path fill="url(#canN)" d="M280 140Q304 137 301 165L297 201Q295 222 275 219Z"/>
+    <g class="nFaces" stroke="none" fill="#fff9df">
+     <g class="nNormal">
+      <g class="nBlink">
+       <ellipse cx="141" cy="165" rx="38" ry="45"/>
+       <path d="M190 160 261 149C273 211 192 221 190 160Z"/>
+       <g class="nLook" fill="#191730">
+        <ellipse cx="154" cy="167" rx="10" ry="12"/><ellipse cx="237" cy="170" rx="9" ry="11"/>
+        <g fill="#fff"><circle cx="158" cy="163" r="3.2"/><circle cx="240" cy="166" r="3"/></g>
+       </g>
+      </g>
+      <path d="M179 222l25-3" stroke="#fff9df" stroke-width="6"/>
+     </g>
+     <g class="nListen"><path d="M114 180Q144 194 168 171m32-6q28 21 51-6" fill="none" stroke="#fff9df" stroke-width="8"/><ellipse cx="191" cy="219" rx="8" ry="11" fill="#ff987e"/></g>
+     <g class="nWin">
+       <ellipse cx="140" cy="163" rx="40" ry="44"/><ellipse cx="228" cy="159" rx="36" ry="41"/>
+       <g class="nShine"><use href="#starN" x="143" y="163"/><use href="#starN" x="230" y="158"/></g>
+       <path d="M163 212Q193 216 218 205Q198 282 163 212" fill="#fa767e" stroke="#191832" stroke-width="5"/>
+       <path d="M172 215l7 10 5-10M199 213l8 10 4-13"/>
+     </g>
+     <g class="nOops">
+       <ellipse cx="142" cy="162" rx="39" ry="45"/><ellipse cx="227" cy="164" rx="31" ry="32"/>
+       <g fill="#191730"><circle cx="158" cy="157" r="7"/><circle cx="239" cy="158" r="7"/></g>
+       <path d="M199 120q14 8 36 2" stroke="#fff9df" stroke-width="6" fill="none"/>
+       <ellipse cx="191" cy="220" rx="10" ry="12" stroke="#fff9df" stroke-width="5" fill="#191730"/>
+     </g>
+     <path d="M140 222l-29-4m32 14-22 4m111-21 26-9m-24 18 17 2" stroke="#fffbe7" fill="none" stroke-width="4"/>
+    </g>
+    <g transform="rotate(-8 69 189)">
+      <rect x="37" y="140" width="57" height="101" rx="25" fill="#1535a7"/>
+      <rect x="19" y="143" width="59" height="94" rx="27" fill="url(#canN)"/>
+      <path stroke="#94ebff" d="M31 179q0-20 15-23" fill="none" stroke-width="5"/>
+      <path d="M37 196v8m10-15v22m10-19v13" stroke="#fffae5" stroke-width="5"/>
+    </g>
+   </g>
+   <use href="#pawN" x="106" y="338"/>
+   <g class="nPaw">
+    <path d="M223 331Q248 338 262 309Q275 284 300 304Q304 345 259 351L219 351" fill="#26223f"/>
+    <use href="#pawN" x="243" y="337"/>
+   </g>
+   <g class="nRaised">
+    <path d="M221 319Q250 291 255 266C263 236 300 248 296 279Q289 329 241 346" fill="#2c2846"/>
+    <g transform="translate(280 264) rotate(17)">
+      <path fill="url(#furN)" d="M-25 16C-46-21-19-24-15-19C-11-40 8-36 11-27Q29-34 34-15Q40 21 10 31Q-8 37-25 16Z"/>
+      <g fill="#ffab98" stroke="none">
+       <path d="M-11 10Q-3-7 9 2Q25 10 14 17Q-18 25-11 10"/>
+       <circle cx="-19" cy="-6" r="5"/><circle cx="-3" cy="-17" r="6"/><circle cx="18" cy="-13" r="5"/>
+      </g>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>
