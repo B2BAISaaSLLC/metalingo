@@ -985,3 +985,11 @@ label select {
   .tenseRow { gap:6px; font-size:16px; }
   .tenseRow b { font-size:calc(22px * var(--scale)); }
 }
+
+.firstPractice {text-align:center; overflow:hidden; padding:0 0 24px}
+.firstPractice h2 {margin:20px auto}
+.firstPractice .cta {width:calc(100% - 44px)}
+@media(max-width:500px){
+  .tabs.bookTabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+  .tabs.bookTabs button {padding:4px 1px;font-size:clamp(14px,4.2vw,16px)}
+}

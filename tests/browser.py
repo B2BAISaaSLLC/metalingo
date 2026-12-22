@@ -34,6 +34,9 @@ with sync_playwright() as pw:
     page.goto(f"http://127.0.0.1:{server.server_port}/?from=shortcut")
     page.wait_for_selector('.hero')
     page.reload()
+    click('practice')
+    assert page.locator('[data-do^="train:"]').count()==0
+    assert page.locator('.firstPractice').count()==1
     click("start")
     assert page.locator('.big').inner_text()=='מ'
     page.locator('.voice').click()
@@ -69,6 +72,9 @@ with sync_playwright() as pw:
         else:break
     assert "Дубль" in page.locator('main').inner_text()
     click("home")
+    click("practice")
+    assert page.locator('[data-do="train:read"]').count()==1
+    assert page.locator('[data-do="train:agree"]').count()==0
     click("book")
     page.fill('#query','мем')
     assert page.locator('.entry:visible').count()==2

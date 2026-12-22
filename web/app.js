@@ -34,40 +34,50 @@ function header() {
 function goal() {
   const count = profile.days[today()] || 0;
   return `<section class="daily">
-   ${icon("target",25)}<strong>Сегодня</strong>${bar(count,profile.goal)}
-   <span>${count} / ${profile.goal}</span>${count>=profile.goal?icon("ok"):''}</section>`;
+   ${icon("target", 25)}<strong>Сегодня</strong>${bar(count, profile.goal)}
+   <span>${count} / ${profile.goal}</span>${count >= profile.goal ? icon("ok") : ""}</section>`;
 }
-function routeStop(c,i) {
-  const {unlocked,levels}=snapshot;
-  const count=levels.slice(c.start,c.end).filter(v=>v>=2).length;
-  const locked=i>unlocked,complete=count>=c.target;
-  return `<button data-do="chapter:${i}" class="stop ${locked?'locked':complete?'cleared':'current'}" ${locked?'disabled':''}>
-  <span class="number">${locked?icon('lock',18):complete?icon('ok'):i+1}</span>
-  <span><strong>${c.title}</strong>${!locked&&!complete?`<small>${count} из ${c.target}</small>`:''}</span>
-  ${locked?'':icon('right',19)}</button>`;
+function routeStop(c, i) {
+  const { unlocked, levels } = snapshot;
+  const count = levels.slice(c.start, c.end).filter((v) => v >= 2).length;
+  const locked = i > unlocked,
+    complete = count >= c.target;
+  return `<button data-do="chapter:${i}" class="stop ${locked ? "locked" : complete ? "cleared" : "current"}" ${locked ? "disabled" : ""}>
+  <span class="number">${locked ? icon("lock", 18) : complete ? icon("ok") : i + 1}</span>
+  <span><strong>${c.title}</strong>${!locked && !complete ? `<small>${count} из ${c.target}</small>` : ""}</span>
+  ${locked ? "" : icon("right", 19)}</button>`;
 }
 function home() {
-  const {unlocked,levels}=snapshot;
-  const s=profile.session;
-  const active=s?.focus??unlocked;
-  const name=s&&s.mode!=='auto'?'Тренировка':book.chapters[active].title;
-  const start=Math.max(0,Math.min(unlocked-1,book.chapters.length-5));
-  const stops=book.chapters.map(routeStop);
-  const review=[["due","Повторить",snapshot.due],["errors","Ошибки",snapshot.mistakes]];
+  const { unlocked, levels } = snapshot;
+  const s = profile.session;
+  const active = s?.focus ?? unlocked;
+  const name =
+    s && s.mode !== "auto" ? "Тренировка" : book.chapters[active].title;
+  const start = Math.max(0, Math.min(unlocked - 1, book.chapters.length - 5));
+  const stops = book.chapters.map(routeStop);
+  const review = [
+    ["due", "Повторить", snapshot.due],
+    ["errors", "Ошибки", snapshot.mistakes],
+  ];
   return `<main class="wrap layout">
   <div>
    <section class="hero"><div class="scene">${$("#studio").innerHTML}
-   <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion?'pause':'play',19)}</button></div>
+   <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
    <div class="heroBody"><h1>${name}</h1>
-   ${button((s?'Продолжить':'Начать')+icon('arrow'),'start')}</div></section>
+   ${button((s ? "Продолжить" : "Начать") + icon("arrow"), "start")}</div></section>
    ${goal()}
-   <div class="reviews">${review.filter(([, ,n])=>n).map(([k,t,n])=>button(`${t} · ${n} ${icon('right',17)}`,'train:'+k,'plain')).join('')}</div>
+   <div class="reviews">${review
+     .filter(([, , n]) => n)
+     .map(([k, t, n]) =>
+       button(`${t} · ${n} ${icon("right", 17)}`, "train:" + k, "plain"),
+     )
+     .join("")}</div>
   </div>
   <section class="path">
-   <div class="heading"><h2>Темы</h2><span>${unlocked+Number(book.chapters.every(c=>levels.slice(c.start,c.end).filter(v=>v>=2).length>=c.target))} / ${stops.length}</span></div>
-   ${start?`<details><summary>Пройденные</summary>${stops.slice(0,start).join('')}</details>`:''}
-   ${stops.slice(start,start+5).join('')}
-   ${stops.length>start+5?`<details><summary>Дальше по курсу</summary>${stops.slice(start+5).join('')}</details>`:''}
+   <div class="heading"><h2>Темы</h2><span>${unlocked + Number(book.chapters.every((c) => levels.slice(c.start, c.end).filter((v) => v >= 2).length >= c.target))} / ${stops.length}</span></div>
+   ${start ? `<details><summary>Пройденные</summary>${stops.slice(0, start).join("")}</details>` : ""}
+   ${stops.slice(start, start + 5).join("")}
+   ${stops.length > start + 5 ? `<details><summary>Дальше по курсу</summary>${stops.slice(start + 5).join("")}</details>` : ""}
   </section></main>`;
 }
 function library() {
@@ -87,7 +97,7 @@ function library() {
         : book.chapters[e.chapter].kind === filter,
     );
   return `<main class="wrap narrow"><h1>Справочник</h1>
- <div class="tabs">${groups.map((t) => button(t, "filter:" + t, filter === t ? "active" : "")).join("")}</div>
+ <div class="tabs bookTabs">${groups.map((t) => button(t, "filter:" + t, filter === t ? "active" : "")).join("")}</div>
  ${
    filter === "Грамматика"
      ? grammar()
@@ -97,18 +107,20 @@ function library() {
  </main>`;
 }
 const paradigms = {
-  write: ["wrote","write","willwrite"],
-  read: ["pastread","read","willread"],
-  send: ["sent","send","willsend"],
+  write: ["wrote", "write", "willwrite"],
+  read: ["pastread", "read", "willread"],
+  send: ["sent", "send", "willsend"],
 };
-function timeline(verb="write", sex="m"){
-  return paradigms[verb].map((stem,j)=>{
-    const i=book.items.findIndex(e=>e.id===stem+sex);
-    const e=book.items[i];
-    return `<div class="tenseRow">
-      <span><small>${["Вчера","Сейчас","Завтра"][j]}</small>${e.ru.split(" (")[0]}</span>
+function timeline(verb = "write", sex = "m") {
+  return paradigms[verb]
+    .map((stem, j) => {
+      const i = book.items.findIndex((e) => e.id === stem + sex);
+      const e = book.items[i];
+      return `<div class="tenseRow">
+      <span><small>${["Вчера", "Сейчас", "Завтра"][j]}</small>${e.ru.split(" (")[0]}</span>
       <span>${he(e.he)}<small>${e.tr}</small></span>${voice(i)}</div>`;
-  }).join("");
+    })
+    .join("");
 }
 function grammar() {
   const rules = [
@@ -162,43 +174,55 @@ function grammar() {
         " сначала «она», затем «пьёт», затем «воду». Прилагательное обычно стоит после существительного.",
     ],
   ];
-  return `<details id="verbForms"><summary>Сравнить времена</summary>
+  return (
+    `<details id="verbForms"><summary>Сравнить времена</summary>
     <div class="verbControls">
       <select id="verbSubject" aria-label="Кто"><option value="m">Он</option><option value="f">Она</option></select>
       <select id="verbRoot" aria-label="Действие">
         <option value="write">Писать</option><option value="read">Читать</option><option value="send">Отправлять</option>
       </select>
     </div>
-    <div id="timeline" aria-live="polite">${timeline()}</div></details>`+rules
-    .map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`)
-    .join("");
+    <div id="timeline" aria-live="polite">${timeline()}</div></details>` +
+    rules
+      .map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`)
+      .join("")
+  );
 }
 let storyList = false;
 function practice() {
   return `<main class="wrap narrow"><h1>Практика</h1>
- <div class="tabs">${button("Задания","drills",storyList?"":"active")}${button("Истории","stories",storyList?"active":"")}</div>
- ${storyList?sceneList():[
-   ["due", "replay", "Пора повторить", snapshot.due],
-   ["errors", "target", "Мои ошибки", snapshot.mistakes],
-   ["read", "book", "Чтение"],
-   ["blend", "wave", "Слоги"],
-   ["contrast", "target", "Похожие знаки"],
-   ["agree", "edit", "Формы глагола"],
-   ["reverse", "back", "С русского на иврит"],
-   ["listen", "wave", "На слух"],
-   ["write", "edit", "Сборка"],
-   ["plain", "book", "Без огласовок"],
-   ["dictate", "edit", "Диктант"],
- ]
-   .filter(([, , , n])=>n!==0)
-   .map(([key, i, title, n]) =>
-     button(
-       `${icon(i)}<strong>${title}</strong>${n ?? ""} ${icon("right")}`,
-       "train:" + key,
-       "rowBtn",
-     ),
-   )
-   .join("")}
+ <div class="tabs">${button("Задания", "drills", storyList ? "" : "active")}${button("Истории", "stories", storyList ? "active" : "")}</div>
+ ${
+   storyList
+     ? sceneList()
+     : !snapshot.available.length
+       ? `<div class="panel firstPractice"><div class="scene">${$("#studio").innerHTML}</div>
+ <h2>Сначала две буквы</h2>${button((profile.session ? "Продолжить" : "Начать") + icon("arrow"), "start")}</div>`
+       : [
+           ["due", "replay", "Пора повторить", snapshot.due],
+           ["errors", "target", "Мои ошибки", snapshot.mistakes],
+           ["read", "book", "Чтение"],
+           ["blend", "wave", "Слоги"],
+           ["contrast", "target", "Похожие знаки"],
+           ["agree", "edit", "Формы глагола"],
+           ["reverse", "back", "С русского на иврит"],
+           ["listen", "wave", "На слух"],
+           ["write", "edit", "Сборка"],
+           ["plain", "book", "Без огласовок"],
+           ["dictate", "edit", "Диктант"],
+         ]
+           .filter(([key, , , n]) =>
+             n === undefined ? snapshot.available.includes(key) : n > 0,
+           )
+           .map(([key, i, title, n]) =>
+             button(
+               `${icon(i)}<strong>${title}</strong>${n ?? ""} ${icon("right")}`,
+               "train:" + key,
+               "rowBtn",
+             ),
+           )
+           .join("")
+ }
  </main>`;
 }
 function settings() {
