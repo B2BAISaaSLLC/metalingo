@@ -1,3 +1,4 @@
+mod blend;
 pub mod catalog;
 use std::sync::LazyLock;
 static BOOK: LazyLock<catalog::Catalog> = LazyLock::new(catalog::Catalog::load);

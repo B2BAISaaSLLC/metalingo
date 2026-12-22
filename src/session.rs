@@ -28,6 +28,7 @@ pub struct Task {
     pub mode: String,
     pub reason: &'static str,
     pub offers: Vec<usize>,
+    pub blend: Option<crate::blend::Blend>,
     pub context: Option<crate::pairs::Context>,
 }
 #[derive(Serialize, Debug)]
@@ -80,7 +81,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                 .text
                 .as_deref()
                 .is_some_and(|word| word.trim() == item.plain),
-            "contrast" | "agree" | "plain" | "read" | "reverse" | "listen" => {
+            "blend" | "contrast" | "agree" | "plain" | "read" | "reverse" | "listen" => {
                 a.choice == Some(a.id)
             }
             _ => return None,
@@ -149,6 +150,9 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
             if !learning && MODES.contains(&r.mode.as_str()) && mode != r.mode {
                 continue;
             }
+            if mode == "blend" && !b.alphabet.ready(n, &levels) {
+                continue;
+            }
             let paired = matches!(mode, "contrast" | "agree");
             if paired
                 && !b.pairs[n].iter().any(|pair| {
@@ -189,7 +193,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                         "write" if group.kind == "Диалоги" || (levels[n] == 1 && n % 3 == 0) => {
                             49
                         }
-                        "contrast" | "agree" if levels[n] == 1 => 49,
+                        "blend" | "contrast" | "agree" if levels[n] == 1 => 49,
                         "read" => 48,
                         "reverse" => 46,
                         "listen" => {
@@ -238,8 +242,16 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
             reason,
             offers: Vec::new(),
             context: None,
+            blend: None,
         };
-        if matches!(t.mode.as_str(), "contrast" | "agree") {
+        if t.mode == "blend" {
+            let m = p.get(id, "blend");
+            let q = b.alphabet.question(b, id, &levels, mix(r.seed), m.confused);
+            t.offers = q.labels.keys().copied().collect();
+            t.offers
+                .sort_by_key(|i| mix(*i as u32 ^ r.seed ^ 0x98765432));
+            t.blend = Some(q);
+        } else if matches!(t.mode.as_str(), "contrast" | "agree") {
             let m = p.get(id, &t.mode);
             let pair = b.pairs[id]
                 .iter()

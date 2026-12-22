@@ -30,6 +30,8 @@ pub struct Catalog {
     #[serde(skip)]
     pub ambiguous: BTreeSet<String>,
     #[serde(skip)]
+    pub alphabet: crate::blend::Alphabet,
+    #[serde(skip)]
     pub pairs: Vec<Vec<crate::pairs::Pair>>,
 }
 
@@ -82,6 +84,7 @@ impl Catalog {
                 book.ambiguous.insert(entry.plain.clone());
             }
         }
+        book.alphabet = crate::blend::Alphabet::from_book(&book);
         book.pairs = crate::pairs::index(&book);
         book
     }

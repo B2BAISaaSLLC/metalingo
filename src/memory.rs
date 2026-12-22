@@ -22,8 +22,8 @@ pub struct Progress {
     pub last: Option<usize>,
 }
 
-pub const MODES: [&str; 8] = [
-    "read", "reverse", "listen", "write", "dictate", "plain", "contrast", "agree",
+pub const MODES: [&str; 9] = [
+    "read", "reverse", "listen", "write", "dictate", "plain", "contrast", "agree", "blend",
 ];
 
 impl Progress {
