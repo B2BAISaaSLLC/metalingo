@@ -47,6 +47,12 @@ function routeStop(c, i) {
   <span><strong>${c.title}</strong>${!locked && !complete ? `<small>${count} из ${c.target}</small>` : ""}</span>
   ${locked ? "" : icon("right", 19)}</button>`;
 }
+function place(chapter) {
+  const opening = book.items[chapter.start].id;
+  if (["where", "clockone", "sixhalf"].includes(opening)) return "lera";
+  if (["shekel", "tomato", "howmuch"].includes(opening)) return "market";
+  return "studio";
+}
 function home() {
   const { unlocked, levels } = snapshot;
   const s = profile.session;
@@ -61,8 +67,8 @@ function home() {
   ];
   return `<main class="wrap layout">
   <div>
-   <section class="hero"><div class="scene">${$("#studio").innerHTML}
-   <button id="pause" aria-label="Переключить анимацию" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
+   <section class="hero"><div class="scene">${$("#" + place(book.chapters[active])).innerHTML}
+   <button id="pause" aria-label="Анимация" aria-pressed="${profile.motion}" data-do="motion">${icon(profile.motion ? "pause" : "play", 19)}</button></div>
    <div class="heroBody"><h1>${name}</h1>
    ${button((s ? "Продолжить" : "Начать") + icon("arrow"), "start")}</div></section>
    ${goal()}

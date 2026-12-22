@@ -96,24 +96,28 @@ function readAlong(i) {
 // Use the original jointed cast in the lesson, without rendering the entire studio.
 function presenter(male) {
   const studio = $("#studio").content;
-  const name=male?"Эйтан":"Тамар";
-  const box=male?"639 6 400 444":"0 6 400 444";
-  const actor=studio.querySelector(male?"#eitan":"#tamar");
-  return `<div class="presenter ${male?"eitan":"tamar"}">
+  const name = male ? "Эйтан" : "Тамар";
+  const box = male ? "639 6 400 444" : "0 6 400 444";
+  const actor = studio.querySelector(male ? "#eitan" : "#tamar");
+  return `<div class="presenter ${male ? "eitan" : "tamar"}">
     <svg role="img" aria-label="${name}" viewBox="${box}">
       ${actor.outerHTML}
     </svg>
   </div>`;
 }
-function stage(content, size="", spoken=false){
+function stage(content, size = "", spoken = false) {
   return `<div class="onAir ${size}">
     <div class="bay">${$("#bay").innerHTML}</div>
-    ${spoken ? presenter(lowerVoice()):`<button type="button" class="nikud" data-do="wave" aria-label="Помахать Никуду">${$("#coachArt").innerHTML}</button>`}
+    ${spoken ? presenter(lowerVoice()) : `<button type="button" class="nikud" data-do="wave" aria-label="Помахать Никуду">${$("#coachArt").innerHTML}</button>`}
     <div class="prompt">${content}</div>
   </div>`;
 }
-function stageSize(text){
-  return glyphs(text).length>=4||text.includes(" ")?"wide":glyphs(text).length>=2?"medium":"";
+function stageSize(text) {
+  return glyphs(text).length >= 4 || text.includes(" ")
+    ? "wide"
+    : glyphs(text).length >= 2
+      ? "medium"
+      : "";
 }
 function intro(i) {
   const e = book.items[i],
@@ -142,7 +146,7 @@ function intro(i) {
     </section>${detail(e)}`;
   }
   return `<section class="study">
-    ${stage(displayWord(e.he),stageSize(e.he))}
+    ${stage(displayWord(e.he), stageSize(e.he))}
     <div class="readout">${visual(e)}<h1>${e.ru}</h1>${voice(i)}</div>
     ${cue ? `<p class="cue">${cue}</p>` : e.tr.toLowerCase() === e.ru.toLowerCase() ? "" : `<strong class="pron">${e.tr}</strong>`}
     ${readAlong(i)}
@@ -159,7 +163,7 @@ function turn() {
   const i = task.id,
     e = book.items[i],
     m = task.mode;
-  const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b></div>`;
+  const top = `<div class="lessonTop"><button class="plain" data-do="home" aria-label="Прервать занятие и сохранить прогресс">${icon("close")}</button>${bar(s.count, profile.goal)}<b>${s.count} / ${profile.goal}</b><button type="button" class="stepMotion" aria-label="Анимация" aria-pressed="${profile.motion}" data-do="motion">${icon(profile.motion ? "pause" : "play", 17)}</button></div>`;
   const title = {
     blend: "Прочитай слог",
     contrast: "Выбери верный вариант",
@@ -195,9 +199,17 @@ function turn() {
               : m === "read"
                 ? displayWord(e.he)
                 : visual(e) || e.ru;
-    const size = m==="agree"?"wide": m==="read"||m==="plain" ? stageSize(m==="plain"?e.plain:e.he):
-      ["listen","dictate","blend"].includes(m)?"": e.ru.length>10?"wide":"";
-    body = `<h1>${title[m]}</h1>${stage(prompt,size,["listen","dictate"].includes(m))}`;
+    const size =
+      m === "agree"
+        ? "wide"
+        : m === "read" || m === "plain"
+          ? stageSize(m === "plain" ? e.plain : e.he)
+          : ["listen", "dictate", "blend"].includes(m)
+            ? ""
+            : e.ru.length > 10
+              ? "wide"
+              : "";
+    body = `<h1>${title[m]}</h1>${stage(prompt, size, ["listen", "dictate"].includes(m))}`;
     if (m === "dictate") {
       const known = new Set(
         snapshot.progress.seen.flatMap((i) => [...book.items[i].plain]),
@@ -296,19 +308,27 @@ function grade(choice) {
       else if (el.dataset.do === "answer:" + choice) el.classList.add("wrong");
     });
   stopAudio();
-  const scene=$(".onAir");
-  scene.classList.add(passed?"wonTurn":"missTurn");
-  if(passed){
-    scene.insertAdjacentHTML("beforeend",`<div class="burst" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--i:${i}">${icon("star",i%2?17:23)}</i>`).join("")}</div>`);
-  }else{
-    scene.insertAdjacentHTML("beforeend",'<span class="questionMark" aria-hidden="true">?</span>');
+  const scene = $(".onAir");
+  scene.classList.add(passed ? "wonTurn" : "missTurn");
+  if (passed) {
+    scene.insertAdjacentHTML(
+      "beforeend",
+      `<div class="burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}">${icon("star", i % 2 ? 17 : 23)}</i>`).join("")}</div>`,
+    );
+  } else {
+    scene.insertAdjacentHTML(
+      "beforeend",
+      '<span class="questionMark" aria-hidden="true">?</span>',
+    );
   }
-  const progress=$(".lessonTop progress");
-  progress.value=s.count;
-  $(".lessonTop b").textContent=`${s.count} / ${profile.goal}`;
+  const progress = $(".lessonTop progress");
+  progress.value = s.count;
+  $(".lessonTop b").textContent = `${s.count} / ${profile.goal}`;
   if (mode === "agree") $(".gap").innerHTML = he(e.he);
-  const resultText = passed ? `${icon("ok")} Верно! <span class="reward">${icon("star",18)} +${points} XP</span>` : "Верный ответ";
-  const nextButton=button("Дальше " + icon("arrow"), "next");
+  const resultText = passed
+    ? `${icon("ok")} Верно! <span class="reward">${icon("star", 18)} +${points} XP</span>`
+    : "Верный ответ";
+  const nextButton = button("Дальше " + icon("arrow"), "next");
   if (task.blend) {
     const { he: syllable, labels, audio, clue } = task.blend;
     $("#feedback").innerHTML =
@@ -322,15 +342,15 @@ function grade(choice) {
   const compare =
     mode === "dictate"
       ? `<p>Без огласовок — ${he(e.plain)}</p>`
-      : !passed && choice != null && book.chapters[e.chapter].kind!=="Буквы"
+      : !passed && choice != null && book.chapters[e.chapter].kind !== "Буквы"
         ? `<p>Твой ответ — ${he(book.items[choice].he)} · ${book.items[choice].ru}</p>`
         : "";
-  const meaning = e.tr.toLowerCase()===e.ru.toLowerCase() ? e.ru : `${e.tr} · ${e.ru}`;
-  const clue=task.context?.clue || e.note.split(". ")[0];
-  $("#feedback").innerHTML =
-    `<div class="result ${passed ? "yes" : "again"}">
+  const meaning =
+    e.tr.toLowerCase() === e.ru.toLowerCase() ? e.ru : `${e.tr} · ${e.ru}`;
+  const clue = task.context?.clue || e.note.split(". ")[0];
+  $("#feedback").innerHTML = `<div class="result ${passed ? "yes" : "again"}">
       <h2>${resultText}</h2><div class="answerLine">${he(e.he)}<span>${meaning}</span>${voice(id)}</div>
-      ${compare}${passed?"":`<p>${clue}</p>`}
+      ${compare}${passed ? "" : `<p>${clue}</p>`}
     </div>${detail(e)}${nextButton}`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }
@@ -339,9 +359,18 @@ function finish() {
   profile.session = null;
   task = null;
   persist();
+  refresh();
   const unlockedStory = [...scenes].reverse().find(available);
-  root.innerHTML = `<main class="lesson"><div class="scene good">${$("#studio").innerHTML}</div>
- <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1><p>${s.score} из ${s.count} верно · +${s.points} XP</p>
+  root.innerHTML = `<main class="lesson recorded"><div class="scene good">${$("#studio").innerHTML}</div>
+ <h1>${s.count ? "Дубль записан!" : "Тренировка завершена"}</h1>
+ ${
+   s.count
+     ? `<div class="creditsLine">
+ <span>${icon("ok", 24)} ${s.score} из ${s.count} верно</span>
+ <span>${icon("star", 23)} +${s.points} XP</span></div>`
+     : ""
+ }
+ ${snapshot.mistakes ? button(icon("replay", 20) + " К ошибкам · " + snapshot.mistakes, "train:errors", "soft") : ""}
  ${unlockedStory && profile.sound ? button(icon("wave") + " " + unlockedStory.title, "story:" + scenes.indexOf(unlockedStory), "soft") : ""}${button("К маршруту", "home")} ${button("Ещё одно занятие", "start", "plain")}</main>`;
   window.scrollTo(0, 0);
 }
@@ -349,7 +378,13 @@ root.addEventListener("click", (ev) => {
   const el = ev.target.closest("button");
   if (!el || el.disabled) return;
   if (el.dataset.say !== undefined) {
-    if (graded && task?.mode === "agree" && +el.dataset.say === task.id) {
+    if (storyMode) {
+      say(+el.dataset.say, !!script.male);
+    } else if (
+      graded &&
+      task?.mode === "agree" &&
+      +el.dataset.say === task.id
+    ) {
       say(task.id, null, [task.context.subject, task.id, task.context.object]);
     } else say(+el.dataset.say);
     return;
@@ -374,16 +409,17 @@ root.addEventListener("click", (ev) => {
     case "train":
       return start(arg);
     case "wave": {
-      const scene=el.closest(".onAir");
-      if(scene.classList.contains("greeting"))return;
+      const scene = el.closest(".onAir");
+      if (scene.classList.contains("greeting")) return;
       scene.classList.add("greeting");
-      setTimeout(()=>scene.classList.remove("greeting"),1320);
+      setTimeout(() => scene.classList.remove("greeting"), 1320);
       break;
     }
     case "motion":
       profile.motion = !profile.motion;
       persist();
       refresh();
+      el.setAttribute("aria-pressed", String(profile.motion));
       el.innerHTML = icon(profile.motion ? "pause" : "play", 19);
       break;
     case "filter":
@@ -420,7 +456,7 @@ root.addEventListener("click", (ev) => {
     case "listen":
       heard = true;
       // Keep replays in the same voice even after grading advances the step.
-      say(task.id,!!$(".onAir .eitan"));
+      say(task.id, !!$(".onAir .eitan"));
       break;
     case "hint": {
       hinted = true;
@@ -499,7 +535,10 @@ root.addEventListener("change", (ev) => {
   const el = ev.target;
   if (el.id === "verbRoot" || el.id === "verbSubject") {
     stopAudio();
-    $("#timeline").innerHTML=timeline($("#verbRoot").value,$("#verbSubject").value);
+    $("#timeline").innerHTML = timeline(
+      $("#verbRoot").value,
+      $("#verbSubject").value,
+    );
     return;
   }
   if (el.id === "file") return restore(el.files[0]);

@@ -45,7 +45,7 @@ const scenes = [
     names: ["sixhalf", "sevenhalf", "eighthalf", "ninehalf"],
     follow: ["sixquarter", "sevenquarter", "eightquarter", "toeight"],
     line: "Во сколько Лера ждёт звонка?",
-    next: "А когда она выйдет на связь в другой день?",
+    next: "Во сколько перезвонить завтра?",
     art: "lera",
     end: "Записано! Лера в эфире.",
   },
@@ -122,7 +122,7 @@ function story() {
   const at = Math.floor(Math.random() * ids.length);
   choiceIds.splice(at, 0, trackId);
   root.innerHTML = `<main class="lesson story">
- <div class="scene" data-host="${script.male?"eitan":"tamar"}">${$("#" + (script.art || "studio")).innerHTML}</div>
+ <div class="scene" data-host="${script.male ? "eitan" : "tamar"}">${$("#" + (script.art || "studio")).innerHTML}</div>
  
  <h1>${script.title}</h1><p>${storyTurn ? script.next || "А теперь вторая запись." : script.line}</p>
  ${button(icon("speaker") + " Слушать", "track", "audioBtn")}
@@ -153,13 +153,15 @@ function chooseTrack(n) {
       if (el.dataset.do === "pick:" + n) el.classList.add("right");
     });
     $("#feedback").innerHTML =
-      `<p>${he(e.he)} · ${e.tr} · ${e.ru}</p>` +
-      (storyTurn ? script.end : button("Дальше " + icon("arrow"), "second"));
+      `<div class="result yes"><div class="answerLine">${he(e.he)}<span>${e.tr} · ${e.ru}</span>${voice(trackId)}</div>
+      ${storyTurn ? `<p>${script.end}</p>` : ""}</div>` +
+      (storyTurn ? "" : button("Дальше " + icon("arrow"), "second"));
   } else {
     hinted = true;
     const wrong = $('[data-do="pick:' + n + '"]');
     wrong.classList.add("wrong");
     wrong.disabled = true;
-    $("#feedback").innerHTML = `<p>Ещё дубль! ${he(e.he)} · ${e.tr}</p>`;
+    $("#feedback").innerHTML =
+      `<div class="result again">Ещё дубль! ${he(e.he)} · ${e.tr}</div>`;
   }
 }
