@@ -20,6 +20,7 @@ python3 tests/portable.py
 
 | Проверка | Какую проблему ловит |
 |---|---|
+| practice_menu_respects_learned_material_and_mute | Скрывает недоступные режимы и не предлагает звуковую тренировку без звука |
 | only_known_parts_and_unique_answers | Проверка 105 написаний, разных ответов и допуска по знакомым знакам |
 | validate_source | Дубли id, пустые значения, неверное число комбинаций, некоторые несовместимые смыслы |
 | pairs_require_both_forms_and_known_context | Оба варианта, подлежащее и дополнение должны быть знакомы |
