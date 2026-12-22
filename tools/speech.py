@@ -47,6 +47,17 @@ def lines():
         key,ipa=row.split("|")
         yield key,ipa,ipa
 
+    done = set()
+    for c in (ROOT/"content/blends.txt").read_text().splitlines():
+        _, _, consonant = c.split("|")
+        if consonant in done:
+            continue
+        done.add(consonant)
+        for v in (ROOT/"content/vowels.txt").read_text().splitlines():
+            key, _, _, vowel, _ = v.split("|")
+            ipa = consonant+"ˈ"+vowel
+            yield "mix"+consonant.encode().hex()+key,ipa,ipa
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model',type=Path)
@@ -63,7 +74,7 @@ def main():
     mapping=config['phoneme_id_map']
     wanted=set(args.only or [])
     for key,he,ipa in lines():
-        if not re.fullmatch('[a-z]+',key):
+        if not re.fullmatch('[a-z][a-z0-9]*',key):
             raise ValueError(key)
         paths=[args.output/(key+tag+'.mp3') for tag in ('','-m')]
         if args.only and key not in wanted or not args.only and all(p.exists() for p in paths):
