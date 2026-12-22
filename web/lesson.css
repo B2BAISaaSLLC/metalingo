@@ -140,3 +140,28 @@
   #feedback .result {margin-top:14px;padding-block:9px}
   .lesson .explain summary {padding:7px 0}
 }
+.onAir .nikud {display:block; min-height:0;pointer-events:auto;cursor:pointer}
+.onAir .nikud:focus-visible {outline-offset:-5px;border-radius:20px}
+.onAir .nikud:active {transform:none}
+.presenter {position:absolute;width:44%;left:0;bottom:-2%;z-index:1}
+.presenter svg {width:100%;display:block}
+.presenter.eitan {transform:scaleX(-1)}
+.presenter .line {stroke:#221d40;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.presenter .fine {stroke-width:3.5}
+.presenter .speakingMouth {display:none}
+.onAir.listening .smile,.listening[data-host=tamar] #tamar .smile,.listening[data-host=eitan] #eitan .smile {display:none}
+.onAir.listening .speakingMouth,.listening[data-host=tamar] #tamar .speakingMouth,
+.listening[data-host=eitan] #eitan .speakingMouth {display:inline}
+.onAir.listening .audioBtn {background:#153599}
+.onAir .prompt .audioBtn {font-size:clamp(15px,4cqw,18px)}
+@media(max-height:670px) {
+  .presenter {width:min(39%,172px);left:5%}
+  .lesson .option b {line-height:1.35}
+}
+@media(min-height:750px){
+  .exercise {padding-top:clamp(22px,5vh,68px)}
+  .exercise .lessonTop {margin-bottom:clamp(20px,4vh,48px)}
+  .exercise>h1 {margin-bottom:22px}
+  .exercise .options {margin-block:24px 20px}
+  .exercise .options .option {min-height:74px}
+}

@@ -122,7 +122,7 @@ function story() {
   const at = Math.floor(Math.random() * ids.length);
   choiceIds.splice(at, 0, trackId);
   root.innerHTML = `<main class="lesson story">
- <div class="scene">${$("#" + (script.art || "studio")).innerHTML}</div>
+ <div class="scene" data-host="${script.male?"eitan":"tamar"}">${$("#" + (script.art || "studio")).innerHTML}</div>
  
  <h1>${script.title}</h1><p>${storyTurn ? script.next || "А теперь вторая запись." : script.line}</p>
  ${button(icon("speaker") + " Слушать", "track", "audioBtn")}
@@ -135,6 +135,7 @@ function chooseTrack(n) {
   if (graded) return;
   const e = book.items[trackId],
     ok = n === trackId;
+  stopAudio();
   $(".scene").className = "scene " + (ok ? "good" : "retry");
   if (!hinted) {
     const answer = { id: trackId, mode: "listen", choice: n, hint: false };

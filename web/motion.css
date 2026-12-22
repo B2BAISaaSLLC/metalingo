@@ -81,3 +81,27 @@
 }
 @keyframes nMark {from{transform:scale(.25)}}
 @keyframes nEarn {from{transform:translateY(10px);opacity:0}}
+.onAir.greeting .nRaised {display:inline}
+.onAir.greeting .nPaw {display:none}
+.presenter #tamar-head {transform-origin:236px 297px}
+.presenter #tamar-hand {transform-origin:335px 377px}
+.presenter #eitan-head {transform-origin:785px 304px}
+.presenter .eyes,.speakingMouth>* {transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference) {
+ .greeting .nRaised {animation:nHello 1.28s ease-in-out}
+ .greeting .nHead {animation:nHelloHead 1.25s ease-in-out}
+ .presenter .eyes {animation:nWink 4.2s infinite}
+ .presenter #tamar-head,.presenter #eitan-head {animation:hostLook 4s ease-in-out infinite}
+ .presenter #tamar-hand {animation:hostHand 3.5s ease-in-out infinite}
+ .listening .presenter #tamar-head,.listening .presenter #eitan-head {animation:hostTalk .47s ease-in-out infinite alternate}
+ .listening .speakingMouth>* {animation:articulate .33s ease-in-out infinite alternate}
+ .wonTurn .presenter #tamar-hand {animation:nHello .9s ease-out}
+ .wonTurn .presenter #eitan-head {animation:hostTalk .32s ease-in-out 2 alternate}
+ .missTurn .presenter #eitan-head,.missTurn .presenter #tamar-head {animation:nTilt .55s both}
+}
+@keyframes nHello {0%,100%{transform:none}20%,55%,85%{transform:rotate(-25deg)}38%,70%{transform:rotate(8deg)}}
+@keyframes nHelloHead {0%,100%{transform:none}40%{transform:rotate(-9deg)}75%{transform:rotate(2deg)}}
+@keyframes hostLook {0%,100%{transform:rotate(-3deg)}36%,65%{transform:rotate(4deg)}}
+@keyframes hostHand {0%,50%,100%{transform:none}15%,39%{transform:rotate(-13deg)}27%{transform:rotate(3deg)}}
+@keyframes hostTalk {from{transform:rotate(-3deg)}to{transform:rotate(5deg) translateY(6px)}}
+@keyframes articulate {0%,78%{transform:scale(.94,.58)}30%,100%{transform:scale(1,1)}53%{transform:scale(1.05,.34)}}

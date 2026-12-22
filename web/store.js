@@ -160,19 +160,20 @@ function stopAudio() {
     .querySelectorAll(".playing")
     .forEach((el) => el.classList.remove("playing"));
 }
+function lowerVoice(){
+  return profile.voice === "low" ||
+      (profile.voice === "alternate" && profile.progress.step % 2 === 1);
+}
 function say(id, low = null, sequence = [id], groups = null) {
   if (!profile.sound) {
     notify("Звук выключен в профиле.");
     return;
   }
   stopAudio();
-  $(".onAir")?.classList.add("listening");
+  $(".onAir, .story .scene")?.classList.add("listening");
   const token = playToken,
     queue = groups ? [...groups] : sequence.flatMap((i) => book.items[i].clips);
-  const male =
-    low ??
-    (profile.voice === "low" ||
-      (profile.voice === "alternate" && profile.progress.step % 2 === 1));
+  const male = low ?? lowerVoice();
   const speaker = $('[data-say="' + id + '"]');
   if (!groups) speaker?.classList.add("playing");
   const play = () => {
