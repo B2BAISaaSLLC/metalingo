@@ -17,8 +17,9 @@ def export():
                             (ROOT / "dist" / p.name).read_bytes() for p in pages):
         raise SystemExit("Check the build against public/ before packaging.")
     html = (ROOT / "target/Metalingo.html").read_bytes()
-    standalone = b"\n".join(line for line in (ROOT / "public/index.html").read_bytes().split(b"\n")
-                             if not line.startswith(b"<link rel="))
+    page = (ROOT / "public/index.html").read_text()
+    standalone = "\n".join(line for line in page.splitlines()
+                            if not line.startswith("<link rel=")).encode()
     if html != standalone:
         raise SystemExit("Portable file does not match public/index.html.")
     OUT.mkdir(parents=True, exist_ok=True)
