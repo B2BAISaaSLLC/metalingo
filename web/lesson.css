@@ -1,0 +1,142 @@
+/* One steady view of the bay. The letter stays put when Nikud reacts. */
+.lesson {
+  --edge:#211d3c;
+  width:min(580px,92%);
+  padding-block:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom));
+  color:var(--ink);
+  background-color:var(--paper);
+  container-type:inline-size;
+}
+.lessonTop {margin-bottom:clamp(10px,2vh,22px);gap:14px}
+.lessonTop b {font-weight:950; font-variant-numeric:tabular-nums}
+.lessonTop .plain {color:var(--ink); margin-left:-6px}
+.lessonTop progress {height:16px; border:2px solid var(--ink);background:#eee5d7}
+.lessonTop progress::-webkit-progress-value {background:#ffc540;box-shadow:inset 0 3px #ffe58f}
+.lessonTop progress::-moz-progress-bar {background:#ffc540}
+.exercise>h1 {font-size:clamp(22px,6.4cqw,31px); margin:0 auto 15px}
+.lesson .study {background:none;border:0;padding:0;box-shadow:none;margin:0 auto 8px}
+.onAir {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:24px;
+  border:2px solid var(--edge);
+  min-height:clamp(160px,54cqw,280px);
+  background:#91d6ff;
+}
+.bay {position:absolute;inset:0;z-index:-1}
+.bay>svg {width:100%;height:100%;display:block}
+.nikud {position:absolute;left:2%;bottom:-1%;width:45%;pointer-events:none;z-index:1}
+.nikud>svg {display:block;width:100%;height:auto;overflow:visible}
+.onAir .prompt {
+  background:#fffef8; color:var(--edge);
+  border:2px solid var(--edge);
+  box-shadow:0 4px 8px #38275921;
+  border-radius:24px;position:relative;
+  width:47%;min-width:0;
+  min-height:clamp(106px,35cqw,178px);
+  margin:16px 5% 22px 0;
+  padding:7px;
+  font-size:clamp(20px,5.6cqw,29px);line-height:1.22;
+  overflow-wrap:anywhere; text-wrap:balance;
+}
+.onAir .prompt::before {
+  content:""; position:absolute; width:17px; height:17px;
+  top:55%;left:-10px;
+  background:inherit; border:solid var(--edge);border-width:0 0 2px 2px;
+  border-radius:0 0 0 4px;
+  transform:skewY(-12deg) rotate(38deg);
+}
+.onAir .prompt .big,.lesson .study .onAir .prompt .big {
+  font-size:calc(clamp(68px,23cqw,104px) * var(--scale));
+  line-height:1.35;
+}
+.onAir.medium .nikud {width:39%;left:0}
+.onAir.medium .prompt {width:54%;margin-right:4%}
+.onAir.medium .prompt .big,.lesson .study .onAir.medium .prompt .big {
+  font-size:calc(clamp(41px,15cqw,77px) * var(--scale));
+}
+.onAir.wide {min-height:clamp(146px,43cqw,220px)}
+.onAir.wide .nikud {width:30%;left:0}
+.onAir.wide .prompt {width:65%;margin-right:3%;font-size:clamp(18px,5cqw,23px)}
+.onAir.wide .prompt .big,.lesson .study .onAir.wide .prompt .big,
+.onAir.wide .prompt .phrase,.lesson .study .onAir.wide .prompt .phrase,.onAir .sentence b {
+  font-size:calc(clamp(24px,7.4cqw,43px) * var(--scale)); line-height:1.65;
+}
+.onAir .sentence {font-size:22px}
+.onAir .audioBtn {font-size:clamp(15px,4.4cqw,20px);padding:9px 13px;border-radius:20px;flex-direction:column;gap:4px}
+.onAir .dial {width:min(26cqw,125px)}
+.onAir .prompt:has(.dial){margin:14px 5% 21px 0}
+.onAir .fruit {width:98%}
+.study .readout {margin:20px auto 0;gap:10px}
+.readout h1 {font-size:clamp(22px,7cqw,32px)}
+.readout .voice {background:#dfeaff}
+.study .cue {font-size:17px;margin-top:8px}
+.study .pron {display:block;margin:6px auto 0}
+.study .reading {font-size:16px;margin-top:14px}
+.lesson .options {gap:12px;margin:17px auto 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson .options .option,.lesson .tile {
+  position:relative;
+  color:var(--edge);min-height:clamp(60px,17cqw,78px);
+  border:2px solid #332a51; border-radius:17px;
+  box-shadow:0 3px 0 #352c4e,0 6px 9px #30254c13;
+  padding:9px 8px;line-height:1.22;
+  font-size:clamp(17px,5cqw,21px);text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.lesson .option b {font-size:calc(clamp(34px,10cqw,51px) * var(--scale))}
+.lesson .option b.phrase {font-size:calc(clamp(24px,6.8cqw,36px) * var(--scale))}
+.lesson .options:has(.phrase) {grid-template-columns:1fr}
+.lesson .option.right {background:#b3f3cb;border-color:#096948;box-shadow:0 3px #096948;color:#07472e}
+.lesson .option.wrong {background:#ffdfca;border-color:#ad4434;box-shadow:0 3px #ad4434;color:#812918}
+.lesson .option:is(.right,.wrong)::after {
+  content:"";position:absolute;top:-9px;right:-5px;
+  display:grid;place-items:center;
+  width:24px;height:24px;border-radius:50%;
+  font-size:16px;color:#fff;line-height:1;
+}
+.lesson .option.right::after {content:"✓";background:#096948}
+.lesson .option.wrong::after {content:"×";background:#ad4434;font-size:21px}
+.lesson :is(.cta,.audioBtn) {box-shadow:0 3px #162868,0 6px 9px #17336a13; border-color:#162868;font-size:18px}
+.lesson :is(.cta,.option,.audioBtn,.tile):not(:disabled):active {transform:translateY(3px);box-shadow:none}
+.lesson .explain {padding:0 6px;margin:4px 0 0}
+.lesson .explain summary {padding:10px 0;font-weight:850}
+.lesson .cta:not(.actions *) {margin:5px auto 10px}
+.exercise #feedback {scroll-margin-bottom:12px}
+#feedback .result {
+  border-radius:19px;
+  text-align:left;
+  margin-top:17px;
+  padding:12px 16px;
+  color:#08543d;
+  background:#d8f6df;
+}
+#feedback .result.again {background:#ffe5cf;color:#77321b}
+.result h2 {display:flex;align-items:center;font-size:21px;gap:6px;line-height:1.32}
+.reward {display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:16px;white-space:nowrap;letter-spacing:0}
+.result p {margin:6px 0 0;line-height:1.45}
+.answerLine {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;margin-top:3px;line-height:1.28}
+.answerLine span {flex:1;min-width:78px}
+.answerLine b {font-size:calc(26px * var(--scale))}
+.result .voice {background:#ffffffbf;color:inherit;margin-left:auto}
+.exercise #feedback>.plain {margin:7px 0}
+.lesson[data-mode=write] #parts,.lesson[data-mode=dictate] input {margin-top:16px}
+@media(min-width:740px) and (min-height:780px){
+  .lesson {padding-top:32px}
+  .lessonTop {margin-bottom:25px}
+}
+@media(max-height:670px) {
+  .lesson {padding-block:6px 12px}
+  .lessonTop {margin-bottom:6px}
+  .lesson>h1 {margin-bottom:10px}
+  .onAir {min-height:clamp(144px,46cqw,196px)}
+  .onAir:not(.wide) .nikud {width:min(40%,173px);left:6%}
+  .onAir .prompt {min-height:95px;margin-block:12px 16px}
+  .lesson .options {margin-block:13px 10px}
+  .lesson .options .option {min-height:55px}
+  #feedback .result {margin-top:14px;padding-block:9px}
+  .lesson .explain summary {padding:7px 0}
+}

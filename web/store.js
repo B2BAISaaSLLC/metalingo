@@ -149,6 +149,7 @@ async function restore(file) {
   }
 }
 function stopAudio() {
+  $(".listening")?.classList.remove("listening");
   playToken++;
   if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
   if (activeAudio) {
@@ -165,6 +166,7 @@ function say(id, low = null, sequence = [id], groups = null) {
     return;
   }
   stopAudio();
+  $(".onAir")?.classList.add("listening");
   const token = playToken,
     queue = groups ? [...groups] : sequence.flatMap((i) => book.items[i].clips);
   const male =

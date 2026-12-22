@@ -10,7 +10,7 @@ subprocess.run(["cargo","build","--locked","--release","--target",target],check=
 subprocess.run(["wasm-bindgen",f"target/{target}/release/metalingo.wasm","--target","web","--out-dir","target/web","--no-typescript"],check=True)
 def data(path,mime):
     return "data:"+mime+";base64,"+base64.b64encode(Path(path).read_bytes()).decode()
-css=Path("web/app.css").read_text()
+css="\n".join(Path("web",name+".css").read_text() for name in ("app","lesson","motion"))
 for f in Path("assets/fonts").glob("*.woff2"):
     css=css.replace(f.name,data(f,"font/woff2"))
 bundle=Path("target/web/metalingo.js").read_text()
@@ -24,7 +24,7 @@ bundle+="const legacyCatalog="+Path("content/legacy.json").read_text()+";\n"
 for name in ["progress","store","icons","app","visual","story","lesson"]:
     bundle+=Path("web",name+".js").read_text()+"\n"
 page=Path("web/index.html").read_text().replace("/*STYLE*/",css).replace("/*BUNDLE*/",bundle)
-for scene in ["studio","lera","market"]:
+for scene in ["studio","lera","market","bay","nikud"]:
     page=page.replace("<!--"+scene.upper()+"-->",Path(f"assets/art/{scene}.svg").read_text())
 (dist/"index.html").write_text(page)
 portable="\n".join(l for l in page.splitlines() if not l.startswith('<link rel='))

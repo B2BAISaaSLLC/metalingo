@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 364" role="img" aria-label="Кот Никуд в синих наушниках">
+ <style>
+ .nWin,.nOops,.nListen,.nRaised {display:none}
+ .wonTurn .nNormal,.wonTurn .nPaw,.missTurn .nNormal,.listening .nNormal,
+ .wonTurn.listening .nWin,.missTurn.listening .nOops {display:none}
+ .wonTurn .nWin,.wonTurn .nRaised,.missTurn .nOops,.listening .nListen {display:inline}
+ </style>
  <defs>
   <linearGradient id="furN" x2=".28" y2="1"><stop stop-color="#393453"/><stop offset="1" stop-color="#211e3b"/></linearGradient>
   <linearGradient id="canN" x2=".3" y2="1"><stop stop-color="#63c6ff"/><stop offset=".45" stop-color="#3472ff"/><stop offset="1" stop-color="#1643ce"/></linearGradient>
