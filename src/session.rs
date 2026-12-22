@@ -36,6 +36,7 @@ pub struct ResultState {
     pub progress: Progress,
     pub levels: Vec<usize>,
     pub unlocked: usize,
+    pub available: std::collections::BTreeSet<&'static str>,
     pub due: usize,
     pub mistakes: usize,
     pub task: Option<Task>,
@@ -105,8 +106,9 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         .unwrap_or(b.chapters.len() - 1);
     let chapter = r.focus.unwrap_or(unlocked).min(unlocked);
     let ch = &b.chapters[chapter];
-    let due = p.skills.values().filter(|m| m.due <= r.day).count();
-    let mistakes = p.skills.values().filter(|m| m.retry).count();
+    let mut due = 0;
+    let mut mistakes = 0;
+    let mut available = std::collections::BTreeSet::new();
     let mut best = None;
     let mut offer = |id: usize, mode: &str, priority: i32, reason: &'static str| {
         let random = mix(r.seed ^ ((id as u32 + 1) * 117 + mode.len() as u32 * 7));
@@ -142,14 +144,11 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
     for &n in &p.seen {
         let item = &b.items[n];
         let group = &b.chapters[item.chapter];
-        if item.chapter > unlocked || (r.focus.is_some() && chapter != item.chapter) {
+        if item.chapter > unlocked {
             continue;
         }
         let local = item.chapter == chapter;
         for mode in MODES {
-            if !learning && MODES.contains(&r.mode.as_str()) && mode != r.mode {
-                continue;
-            }
             if mode == "blend" && !b.alphabet.ready(n, &levels) {
                 continue;
             }
@@ -180,7 +179,21 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
             {
                 continue;
             }
+            if !paired
+                && !matches!(mode, "write" | "dictate")
+                && shown_per_chapter[item.chapter] < 2
+            {
+                continue;
+            }
             let overdue = m.step != 0 && m.due <= r.day;
+            available.insert(mode);
+            due += usize::from(overdue);
+            mistakes += usize::from(m.retry);
+            if (r.focus.is_some() && chapter != item.chapter)
+                || (!learning && MODES.contains(&r.mode.as_str()) && mode != r.mode)
+            {
+                continue;
+            }
             let (priority, reason) = if learning {
                 if m.retry && p.step.saturating_sub(m.step) >= 1 {
                     (71, "Закрепляем")
@@ -226,12 +239,6 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
                     "Тренировка",
                 )
             };
-            if !paired
-                && !matches!(mode, "write" | "dictate")
-                && shown_per_chapter[item.chapter] < 2
-            {
-                continue;
-            }
             offer(n, mode, priority, reason);
         }
     }
@@ -288,6 +295,7 @@ pub fn evaluate(b: &Catalog, mut r: Request) -> Option<ResultState> {
         progress: r.progress,
         levels,
         unlocked,
+        available,
         due,
         mistakes,
         task,
@@ -328,6 +336,33 @@ mod tests {
         r.mode = "contrast".into();
         r.progress.seen.insert(id("mem"));
         assert!(evaluate(&b, r).unwrap().task.is_none());
+    }
+    #[test]
+    fn practice_menu_respects_learned_material_and_mute() {
+        let b = Catalog::load();
+        let mut r = request();
+        let first = evaluate(&b, request()).unwrap();
+        assert!(first.available.is_empty());
+        r.progress.seen.extend([0, 1]);
+        r.sound = false;
+        r.progress
+            .record(0, "listen", r.day - 1, false, false, Some(1));
+        let silent = evaluate(&b, r).unwrap();
+        assert_eq!(
+            silent.available.into_iter().collect::<Vec<_>>(),
+            ["read", "reverse"]
+        );
+        assert_eq!((silent.due, silent.mistakes), (0, 0));
+        let sound = evaluate(
+            &b,
+            Request {
+                progress: silent.progress,
+                ..request()
+            },
+        )
+        .unwrap();
+        assert!(sound.available.contains("listen"));
+        assert_eq!((sound.due, sound.mistakes), (1, 1));
     }
     #[test]
     fn simulated_learners() {
