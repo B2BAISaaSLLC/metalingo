@@ -1,6 +1,6 @@
 const prefix = "metalingo-" + self.registration.scope + "@";
-const version = prefix + "ff1cd9e87d722bf2";
-const files = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "app.webmanifest"];
+const version = prefix + "717ed0fa28a73b60";
+const files = ["index.html", "icon.svg", "icon-192.png", "icon-512.png", "app.webmanifest"];
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -29,8 +29,12 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(version);
+      // Both launch URLs serve the same self-contained course.
+      const url = new URL(event.request.url);
+      url.search = "";
+      if (url.href === self.registration.scope) url.pathname += "index.html";
       return (
-        (await cache.match(event.request, { ignoreSearch: true })) ||
+        (await cache.match(url.href)) ||
         fetch(event.request)
       );
     })(),
