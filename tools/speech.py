@@ -38,6 +38,15 @@ def encode(sound):
         '-ac','1','-i','-','-b:a','56k','-f','mp3','-'],input=pcm,
         check=True,stdout=subprocess.PIPE).stdout
 
+def lines():
+    for row in (ROOT/"content/he.txt").read_text().splitlines():
+        if not row.startswith(("@","#")):
+            key,he,_,_,ipa,_=row.split("|")
+            yield key,he,ipa
+    for row in (ROOT/"content/sounds.txt").read_text().splitlines():
+        key,ipa=row.split("|")
+        yield key,ipa,ipa
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model',type=Path)
@@ -53,12 +62,7 @@ def main():
     assert config['audio']['sample_rate']==22050
     mapping=config['phoneme_id_map']
     wanted=set(args.only or [])
-    for row in (ROOT/'content/he.txt').read_text().splitlines():
-        if row.startswith("@"):
-            continue
-        if row.startswith('#'):
-            continue
-        key,he,_,_,ipa,_=row.split('|')
+    for key,he,ipa in lines():
         if not re.fullmatch('[a-z]+',key):
             raise ValueError(key)
         paths=[args.output/(key+tag+'.mp3') for tag in ('','-m')]
