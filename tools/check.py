@@ -43,3 +43,6 @@ for path in root.rglob("*.md"):
         if "://" not in target and not target.startswith("#"):
             assert (path.parent / target.split("#")[0]).exists(), (path, target)
 print("Local links, SVG, audio and letter prerequisites OK", dict(groups))
+
+from reading import reading_groups
+print(len(reading_groups()), "guided readings checked")

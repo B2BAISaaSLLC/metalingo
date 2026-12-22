@@ -1,4 +1,5 @@
 """Produce a scoped PWA and a portable, completely self-contained HTML copy."""
+from reading import reading_groups
 import base64, hashlib, json, os, subprocess
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
@@ -15,6 +16,7 @@ for f in Path("assets/fonts").glob("*.woff2"):
 bundle=Path("target/web/metalingo.js").read_text()
 bundle+="\nconst bytes=Uint8Array.from(atob('"+base64.b64encode(Path("target/web/metalingo_bg.wasm").read_bytes()).decode()+"'),c=>c.charCodeAt(0));\n"
 bundle+="const clips="+json.dumps({p.stem:data(p,"audio/mpeg") for p in sorted(Path("assets/speech").glob("*.mp3"))})+";\n"
+bundle+="const readings="+json.dumps(reading_groups(),ensure_ascii=False)+";\n"
 bundle+="const iconUrl="+json.dumps(data("web/icon.svg","image/svg+xml"))+";\n"
 notices = ["NOTICE.md","LICENSE","assets/fsrs-LICENSE","assets/fonts/nunito-LICENSE","assets/fonts/noto-sans-hebrew-LICENSE"]
 bundle+="const credits="+json.dumps("\n\n".join(Path(f).read_text() for f in notices),ensure_ascii=False)+";\n"
