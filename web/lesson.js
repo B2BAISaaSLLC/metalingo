@@ -60,9 +60,9 @@ function start(mode = "auto", focus = null, resume = false) {
 }
 const displayWord = (text) =>
   he(text, glyphs(text).length > 4 || text.includes(" ") ? "phrase" : "big");
-function detail(e, ref = false) {
+function detail(e) {
   const ch = book.chapters[e.chapter];
-  return `<details class="explain" ${ref ? "open" : ""}><summary>Разбор</summary>
+  return `<details class="explain"><summary>Разбор</summary>
   <p>${e.note}</p>${ch.kind === "Слова" ? `<p>Без огласовок · ${he(e.plain)}</p>` : ""}
   ${
     e.clips.length > 1
@@ -92,22 +92,38 @@ function readAlong(i) {
       )
       .join("")}</div></div>`;
 }
-function intro(i, ref = false) {
+function intro(i) {
   const e = book.items[i],
     ch = book.chapters[e.chapter];
+  const phoneme = {
+    mem: ["м", "unitm"],
+    memend: ["м", "unitm"],
+    shin: ["ш", "unitshin"],
+    sin: ["с", "unitsin"],
+    samekh: ["с", "unitsin"],
+  }[e.id];
   const cue =
     ch.kind === "Буквы"
       ? e.note.split(". ")[0].replace(/\.$/, "")
       : ch.kind === "Чтение"
         ? e.note.split(". ")[0]
         : "";
+  if (phoneme) {
+    const [label, clip] = phoneme;
+    return `<section class="study">
+      <div class="character">${displayWord(e.he)}</div>
+      <div class="readout"><h1>${e.ru}</h1>${voice(i)}</div>
+      <button class="partsSwitch phoneme" data-do="segment:${i}" data-sound="${clip}" ${profile.sound ? "" : "disabled"}>
+      ${icon("speaker", 20)} Звук «${label}»</button>
+      ${i === 0 ? `<div class="reading">${icon("back", 20)} Читаем справа налево</div>` : ""}
+    </section>${detail(e)}`;
+  }
   return `<section class="study">
     <div class="character">${displayWord(e.he)}${voice(i)}</div>
     <div class="readout">${visual(e)}<h1>${e.ru}</h1></div>
     ${cue ? `<p class="cue">${cue}</p>` : e.tr.toLowerCase() === e.ru.toLowerCase() ? "" : `<strong class="pron">${e.tr}</strong>`}
     ${readAlong(i)}
-    ${i === 0 ? `<div class="reading">${icon("back", 20)} Читаем справа налево</div>` : ""}
-  </section>${detail(e, ref)}`;
+  </section>${detail(e)}`;
 }
 function turn() {
   stopAudio();
@@ -284,6 +300,15 @@ root.addEventListener("click", (ev) => {
   }
   const [key, arg] = el.dataset.do.split(":"),
     n = Number(arg);
+  if (key === "book" && selected) {
+    go("book");
+    $("#query").value = selected.query;
+    $("#query").dispatchEvent(new Event("input", { bubbles: true }));
+    window.scrollTo(0, selected.scroll);
+    $('[data-do="entry:' + selected.id + '"]').focus({ preventScroll: true });
+    selected = null;
+    return;
+  }
   if (nav.some(([k]) => k === key)) return go(key);
   switch (key) {
     case "start":
@@ -303,8 +328,9 @@ root.addEventListener("click", (ev) => {
       go("book");
       break;
     case "entry":
+      selected = { query: $("#query").value, scroll: window.scrollY, id: n };
       stopAudio();
-      root.innerHTML = `<main class="lesson">${intro(n, true)}${button(icon("back") + " В справочник", "book")}</main>`;
+      root.innerHTML = `<main class="lesson">${intro(n)}${button(icon("back") + " В справочник", "book")}</main>`;
       window.scrollTo(0, 0);
       break;
     case "segments": {

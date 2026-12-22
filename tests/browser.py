@@ -29,7 +29,11 @@ with sync_playwright() as pw:
     assert page.locator('.big').inner_text()=='מ'
     page.locator('.voice').click()
     page.wait_for_function("document.querySelector('.playing')!==null")
+    page.locator('.phoneme').click()
+    assert 'playing' in page.locator('.phoneme').get_attribute('class')
+    assert not page.locator('details.explain').evaluate('(el)=>el.open')
     click("learn")
+    assert page.locator('.phoneme').get_attribute('data-sound')=='unitshin'
     click("learn")
     page.wait_for_selector('.option')
     # The first wrong answer must be recorded before advancing.
@@ -74,6 +78,7 @@ with sync_playwright() as pw:
     switch.click()
     assert not groups.first.is_visible()
     click('book')
+    assert page.input_value('#query')=='שלום'
     page.fill('#query','восемь')
     page.locator('.entry:visible').first.click()
     assert page.locator('svg.fruit circle').count()==8

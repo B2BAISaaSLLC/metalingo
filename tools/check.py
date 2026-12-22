@@ -46,3 +46,6 @@ print("Local links, SVG, audio and letter prerequisites OK", dict(groups))
 
 from reading import reading_groups
 print(len(reading_groups()), "guided readings checked")
+for key in ("unitshin","unitsin"):
+    for tag in ("","-m"):
+        assert (root/"assets/speech"/(key+tag+".mp3")).stat().st_size>500
