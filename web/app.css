@@ -18,6 +18,7 @@
   font-display: swap;
 }
 :root {
+  color-scheme: only light;
   --ink: #221e3c;
   --paper: #fffaf0;
   --blue: #204fdc;
@@ -46,8 +47,21 @@ h3,
 p {
   margin: 0;
 }
-body {
+/* Embedded HTML viewers can replace the document background with black.
+   Give the application its own opaque paint layer and foreground. */
+body, #app {
+  margin: 0;
+  color-scheme: only light;
+  color: var(--ink);
+  background-color: var(--paper);
+  min-height: 100vh;
   min-height: 100dvh;
+}
+#app {
+  display: flow-root;
+  isolation: isolate;
+  caret-color: var(--blue);
+  scrollbar-color: var(--dim) var(--paper);
 }
 .large {
   --scale: 1.24;
