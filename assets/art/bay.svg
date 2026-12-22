@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="baySky" x2="0" y2="1"><stop stop-color="#87d6ff"/><stop offset=".63" stop-color="#ffe4ae"/><stop offset="1" stop-color="#ffac85"/></linearGradient>
+  <linearGradient id="bayWater" x2="0" y2="1"><stop stop-color="#40b8ce"/><stop offset="1" stop-color="#4476c3"/></linearGradient>
+  <g id="bayHouse" stroke="#675883" stroke-width="2.4" stroke-linejoin="round"><path fill="#ffe2b7" d="M0 10h52v76H0z"/><path fill="#e79a89" d="M52 10l15-7v73L52 86z"/><path fill="#fff3cd" d="M0 10l16-7h51l-15 7Z"/><path stroke-width="7" stroke-dasharray="7 7" d="M9 24h38M9 40h38M9 56h38M9 72h38"/></g>
+  <path id="bayBird" d="M-15-5Q-4-7 0 1Q4-8 15-6" fill="none" stroke="#554978" stroke-width="3.3" stroke-linecap="round"/>
+  <g id="cypress" stroke="#345974" stroke-width="3"><path d="M0 0V-56"/><path fill="#34877b" d="M0-15Q-22-12-5-94Q0-117 6-84Q20-13 0-15Z"/></g>
+ </defs>
+ <path fill="url(#baySky)" d="M0 0H800V400H0Z"/>
+ <circle cx="123" cy="111" r="80" fill="#fff0b0"/>
+ <g fill="#fffbed" opacity=".9"><path d="M0 92Q20 78 39 85Q71 36 102 84Q137 77 146 99H0Z"/><path d="M527 62Q534 46 557 47Q575 11 601 35Q638 13 653 49Q684 48 689 62Z"/><path d="M680 154q9-22 44-18q22-42 55-17q11-20 35-20v55Z"/></g>
+ <g class="bayBirds"><use href="#bayBird" x="257" y="46"/><use href="#bayBird" transform="translate(294 67) scale(.8)"/><use href="#bayBird" transform="translate(213 62) scale(.66)"/></g>
+ <path fill="#8f9dc3" d="M0 177Q29 164 76 189L201 233L410 258L800 122V379H0Z"/>
+ <path fill="#797cb1" d="M0 193L209 262L559 230L718 195L800 163V380H0Z"/>
+ <g><use href="#bayHouse" transform="translate(-9 201) scale(.67)"/><use href="#bayHouse" transform="translate(33 221) scale(.5)"/><use href="#bayHouse" transform="translate(640 221) scale(.8)"/><use href="#bayHouse" transform="translate(691 200) scale(.85)"/><use href="#bayHouse" transform="translate(740 187) scale(1.05)"/></g>
+ <path d="M0 257H800V400H0Z" fill="url(#bayWater)"/>
+ <path stroke="#fff3cf" stroke-width="5" d="M0 258H800" opacity=".85"/>
+ <g class="bayRipple" stroke="#96e6eb" fill="none" stroke-width="4" stroke-linecap="round">
+  <path d="M-15 298H78m-49 14H94M221 319h106m-24 13h63M403 277h88m-66 16h26M518 341h146m38-64h93M41 350h75m198 28h118m107-81h60"/>
+  <path stroke="#ffedac" d="M226 301h79m-18 46h70m285-54h81m-98 17h37M90 328h118"/>
+ </g>
+ <g class="bayYacht" stroke="#394771" stroke-width="2.6" stroke-linejoin="round">
+  <path d="M539 346h77l-15 15h-47z" fill="#fff8d9"/>
+  <path d="M580 280v67" stroke-width="4"/>
+  <path d="M574 288l-29 48h29z" fill="#fff9df"/><path d="M586 301v36h22z" fill="#ff9967"/>
+  <path d="M528 362h92" stroke="#cbfbff" stroke-width="4"/>
+ </g>
+ <g><use href="#bayHouse" transform="translate(720 306) scale(1.32)"/><use href="#cypress" transform="translate(704 399) scale(.83)"/><use href="#cypress" transform="translate(766 408) scale(1.4)"/></g>
+ <g stroke="#373254" stroke-width="5" stroke-linejoin="round">
+  <path d="M24 314V38" stroke-width="7"/><circle fill="#ffc652" cx="24" cy="36" r="7"/>
+  <g class="bayFlag"><path d="M25 48c40-10 53 12 96 1v65c-43 11-56-11-96-1Z" fill="#fffef9"/>
+   <path d="M27 58c37-10 55 12 92 1m-92 44c37-10 55 12 92 1" stroke="#2055de" fill="none" stroke-width="7"/>
+   <path d="M73 67l12 21H61Zm0 28L61 74H85Z" fill="none" stroke="#2055de" stroke-width="3.6"/>
+  </g>
+ </g>
+ <path d="M0 381H800V400H0Z" fill="#eb885f" stroke="#403355" stroke-width="5"/>
+ <path stroke="#ffc98a" stroke-width="6" d="M0 387H800"/>
+</svg>
