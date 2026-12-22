@@ -4,3 +4,13 @@ cafe|wantm|wantf|boy,man,hu|girl,woman,hi|bread,apple,salad,cheese,tea,water:в�
 press|readm|readf|boy,friend,hu|girl,friendf,hi|letter,paper:газету,story,message,article:статью,book:книгу
 press|writem|writef|boy,friend,hu|girl,friendf,hi|letter,story,message,article:статью,text
 press|sendm|sendf|boy,friend,hu|girl,friendf,hi|letter,message,article:статью
+plural|eatmp|eatfp|they,children,friends|theyf,girls,friendsf|bread,salad,grapes,dates
+plural|drinkmp|drinkfp|they,children,friends|theyf,girls,friendsf|tea,water:воду,juice,coffee
+plural|readmp|readfp|they,children,friends|theyf,girls,friendsf|books,paper:газету,text,message
+plural|writemp|writefp|they,children,friends|theyf,girls,friendsf|letter,message,story,article:статью
+past|wrotem|wrotef|hu,boy,friend|hi,girl,friendf|letter,message,story,article:статью
+past|pastreadm|pastreadf|hu,boy,friend|hi,girl,friendf|paper:газету,book:книгу,text,article:статью
+past|sentm|sentf|hu,boy,friend|hi,girl,friendf|letter,message,article:статью
+future|willwritem|willwritef|hu,boy,friend|hi,girl,friendf|letter,message,story,article:статью
+future|willreadm|willreadf|hu,boy,friend|hi,girl,friendf|paper:газету,book:книгу,text,article:статью
+future|willsendm|willsendf|hu,boy,friend|hi,girl,friendf|letter,message,article:статью

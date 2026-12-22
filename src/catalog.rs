@@ -175,6 +175,24 @@ mod tests {
                 .iter()
                 .any(|e| e.id == "hi-readm-book" || e.id == "hu-eatm-water")
         );
+        for (key, translation) in [
+            ("friendsf-drinkfp-water", "подруги пьют воду"),
+            ("children-eatmp-dates", "дети едят финики"),
+            ("hi-wrotef-article", "она написала статью"),
+            ("hu-willreadm-book", "он прочитает книгу"),
+        ] {
+            assert!(
+                b.items.iter().any(|e| e.id == key && e.ru == translation),
+                "{key}"
+            );
+        }
+        let sizes: Vec<_> = b
+            .chapters
+            .iter()
+            .filter(|c| c.kind == "Диалоги")
+            .map(|c| c.end - c.start)
+            .collect();
+        assert_eq!(sizes, [96, 84, 96, 66, 66]);
         let old: serde_json::Value =
             serde_json::from_str(include_str!("../content/legacy.json")).unwrap();
         for legacy_id in old["items"].as_array().unwrap() {
