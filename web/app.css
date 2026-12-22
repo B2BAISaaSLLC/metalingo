@@ -932,3 +932,40 @@ label select {
 
 .keyboard .space { grid-column: span 3; font-size: 15px; }
 .produce{width:clamp(54px,18vw,96px);height:auto}
+
+.partsSwitch {
+  color: var(--blue);
+  margin: 12px auto 0;
+  padding: 8px 15px;
+  min-height: 44px;
+  border-radius: 22px;
+  background: #e8efff;
+  gap: 7px;
+  font-size: 16px;
+}
+.partsSwitch[aria-expanded=true] { background: transparent; }
+#sounds:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px,1vw,10px);
+  margin-top: 6px;
+}
+.soundPart {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 10px 8px;
+  background: #fff9ea;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 3px var(--ink);
+}
+.soundPart b { font-size: calc(clamp(23px,6.6vw,36px) * var(--scale)); overflow-wrap: normal; }
+.soundPart span { color: var(--blue); font-size: 16px; }
+.soundPart.playing { background: #ffce52; transform: translateY(3px); box-shadow:none; }
+.soundPart.playing span { color:var(--ink); }
+@media(max-width:440px) {
+  .lesson .study:has(.readAlong) { padding-inline:10px; }
+  .soundPart { padding-inline:6px; min-width:44px; }
+  .study:has(.readAlong) .big {font-size: calc(clamp(45px,14vw,72px) * var(--scale));}
+}

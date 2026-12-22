@@ -158,26 +158,33 @@ function stopAudio() {
     .querySelectorAll(".playing")
     .forEach((el) => el.classList.remove("playing"));
 }
-function say(id, low = null, sequence = [id]) {
+function say(id, low = null, sequence = [id], groups = null) {
   if (!profile.sound) {
     notify("Звук выключен в профиле.");
     return;
   }
   stopAudio();
   const token = playToken,
-    queue = sequence.flatMap(i=>book.items[i].clips);
+    queue = groups ? [...groups] : sequence.flatMap((i) => book.items[i].clips);
   const male =
     low ??
     (profile.voice === "low" ||
       (profile.voice === "alternate" && profile.progress.step % 2 === 1));
   const speaker = $('[data-say="' + id + '"]');
-  speaker?.classList.add("playing");
+  if (!groups) speaker?.classList.add("playing");
   const play = () => {
     if (token !== playToken) return;
-    const name = queue.shift();
-    if (!name) {
+    const part = queue.shift();
+    if (!part) {
       stopAudio();
       return;
+    }
+    const name = groups ? part.dataset.sound : part;
+    if (groups) {
+      document
+        .querySelectorAll(".soundPart.playing")
+        .forEach((el) => el.classList.remove("playing"));
+      part.classList.add("playing");
     }
     const audio = (activeAudio = new Audio(clips[name + (male ? "-m" : "")]));
     audio.playbackRate = profile.slow ? 0.78 : 1;
@@ -196,11 +203,14 @@ function say(id, low = null, sequence = [id]) {
     book.chapters[item.chapter].kind,
   );
   if (
+    !groups &&
     local &&
     usesWords &&
     !["shem", "sham", "drinkm", "drinkf", "wantm", "wantf"].includes(item.id)
   ) {
-    const speech = new SpeechSynthesisUtterance(sequence.map(i=>book.items[i].he).join(" "));
+    const speech = new SpeechSynthesisUtterance(
+      sequence.map((i) => book.items[i].he).join(" "),
+    );
     speech.voice = local;
     speech.lang = local.lang;
     speech.rate = profile.slow ? 0.72 : 0.92;

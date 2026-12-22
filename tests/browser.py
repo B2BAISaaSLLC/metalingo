@@ -62,6 +62,18 @@ with sync_playwright() as pw:
     click('filter:Слова')
     page.fill('#query','שלום')
     assert page.locator('.entry:visible').count()==1
+    page.locator('.entry:visible').first.click()
+    switch=page.locator('.partsSwitch')
+    switch.click()
+    page.wait_for_selector('.soundPart.playing')
+    groups=page.locator('.soundPart')
+    assert [g.locator('b').inner_text() for g in groups.all()]==['שָׁ','לוֹם']
+    assert groups.first.bounding_box()['x']>groups.last.bounding_box()['x']
+    groups.last.click()
+    assert 'playing' in groups.last.get_attribute('class')
+    switch.click()
+    assert not groups.first.is_visible()
+    click('book')
     page.fill('#query','восемь')
     page.locator('.entry:visible').first.click()
     assert page.locator('svg.fruit circle').count()==8
