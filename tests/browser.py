@@ -111,6 +111,18 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":w,"height":830})
         for tab in ["home","book","practice","person"]:
             click(tab);fit()
+    click('book')
+    click('filter:Грамматика')
+    page.locator('#verbForms summary').click()
+    for gender in ['m','f']:
+        page.locator('#verbSubject').select_option(gender)
+        for verb in ['read','send','write']:
+            page.locator('#verbRoot').select_option(verb)
+            assert page.locator('.tenseRow b').count()==3
+            fit()
+    assert page.locator('.tenseRow b').all_inner_texts()==['כָּתְבָה','כּוֹתֶבֶת','תִּכְתֹּב']
+    page.locator('.tenseRow .voice').last.click()
+    click('person')
     # Fixture of a learner who knows the entire source vocabulary.
     assert data['format']=='metalingo-id' and 'mem' in data['progress']['seen']
     data['format']='metalingo-1'

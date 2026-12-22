@@ -449,6 +449,11 @@ root.addEventListener("input", (ev) => {
 });
 root.addEventListener("change", (ev) => {
   const el = ev.target;
+  if (el.id === "verbRoot" || el.id === "verbSubject") {
+    stopAudio();
+    $("#timeline").innerHTML=timeline($("#verbRoot").value,$("#verbSubject").value);
+    return;
+  }
   if (el.id === "file") return restore(el.files[0]);
   if (el.dataset.setting) profile[el.dataset.setting] = el.checked;
   if (el.id === "goal") profile.goal = +el.value;

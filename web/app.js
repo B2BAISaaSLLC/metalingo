@@ -96,6 +96,20 @@ function library() {
  }
  </main>`;
 }
+const paradigms = {
+  write: ["wrote","write","willwrite"],
+  read: ["pastread","read","willread"],
+  send: ["sent","send","willsend"],
+};
+function timeline(verb="write", sex="m"){
+  return paradigms[verb].map((stem,j)=>{
+    const i=book.items.findIndex(e=>e.id===stem+sex);
+    const e=book.items[i];
+    return `<div class="tenseRow">
+      <span><small>${["Вчера","Сейчас","Завтра"][j]}</small>${e.ru.split(" (")[0]}</span>
+      <span>${he(e.he)}<small>${e.tr}</small></span>${voice(i)}</div>`;
+  }).join("");
+}
 function grammar() {
   const rules = [
     [
@@ -148,7 +162,14 @@ function grammar() {
         " сначала «она», затем «пьёт», затем «воду». Прилагательное обычно стоит после существительного.",
     ],
   ];
-  return rules
+  return `<details id="verbForms"><summary>Сравнить времена</summary>
+    <div class="verbControls">
+      <select id="verbSubject" aria-label="Кто"><option value="m">Он</option><option value="f">Она</option></select>
+      <select id="verbRoot" aria-label="Действие">
+        <option value="write">Писать</option><option value="read">Читать</option><option value="send">Отправлять</option>
+      </select>
+    </div>
+    <div id="timeline" aria-live="polite">${timeline()}</div></details>`+rules
     .map(([t, d]) => `<details><summary>${t}</summary><p>${d}</p></details>`)
     .join("");
 }
